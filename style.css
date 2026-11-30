@@ -48,6 +48,43 @@
     line-gap-override: 0%;
 }
 
+/* ヘッダーのサイトタイトル用の Roboto（下の Rubik と同じ作り）。
+   Google Fonts のラテン文字分（可変フォント・100〜900）を fonts/Roboto-latin.woff2 に置いて自前で読み込む。
+   大文字の高さ（cap height）は 1456/2048 ≈ 0.711em なので
+     ascent 0.8555 − descent 0.1445 = 0.711 ✓  合計 1.0em
+   にして、大文字の箱の中心を行ボックスの中心にそろえる。
+   font-display: block と各HTMLでの preload の理由も Rubik と同じ */
+@font-face {
+    font-family: 'Roboto';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: block;
+    src: url('fonts/Roboto-latin.woff2') format('woff2');
+    ascent-override: 85.55%;
+    descent-override: 14.45%;
+    line-gap-override: 0%;
+}
+
+/* 以前のサイトタイトル用の Rubik（今はどこでも使っていない。ヘッダーもスプラッシュも上の Roboto に替えた。
+   戻す時のために @font-face と fonts/Rubik-latin.woff2 は残してある。使わない限りブラウザは取りに行かない）。
+   （直前は Jost を試していた。同じ作りで fonts/Jost-latin.woff2・cap height 0.70em）
+   Google Fonts のラテン文字分（可変フォント・300〜900）を fonts/ に置いて自前で読み込む。
+   考え方は上の Luckiest Guy と同じ：大文字の高さ（cap height）は 700/1000 = 0.70em なので
+     ascent 0.85 − descent 0.15 = 0.70 ✓  合計 1.0em
+   にして、大文字の箱の中心を行ボックスの中心にそろえる。
+   font-display: block と各HTMLでの preload も、遷移のたびに別のフォントが
+   チラッと見えないようにするため（Luckiest Guy と同じ） */
+@font-face {
+    font-family: 'Rubik';
+    font-style: normal;
+    font-weight: 300 900;
+    font-display: block;
+    src: url('fonts/Rubik-latin.woff2') format('woff2');
+    ascent-override: 85%;
+    descent-override: 15%;
+    line-gap-override: 0%;
+}
+
 /* === CSS Variables === */
 :root {
     --color-header: #422476;
@@ -363,10 +400,14 @@ header.header-hidden {
        ・font-size は40pxが上限。超えると行の高さが検索ボックス（40px）を
          上回って、ヘッダーが68pxより高くなる
        ・手描き風の字形は字間を空けると間延びするので letter-spacing も詰める */
+    /* ※フォントは Roboto（600）。経緯：Luckiest Guy → Jost 600（letter-spacing 0.04em）→ Rubik 600 → Roboto 600。
+         元は font-family: 'Luckiest Guy', ...; font-weight: 400;
+         -webkit-text-stroke: 1.2px #100B06; letter-spacing: 0.02em;
+         Roboto はウェイトを選べるので、輪郭線で細らせる必要は無い（下で 0 にしている） */
     header h1, header h1 a {
         color: #F7F7F7 !important;
-        font-family: 'Luckiest Guy', 'Montserrat', 'Noto Sans JP', sans-serif;
-        font-weight: 400;
+        font-family: 'Roboto', 'Montserrat', 'Noto Sans JP', sans-serif;
+        font-weight: 600;
         /* Luckiest Guy は1ウェイトしかなく font-weight では細くできないので、
            ヘッダー背景と同じ紫の輪郭線を塗りの上に重ねて白を内側から削る。
            -webkit-text-stroke は線幅の半分が内側に描かれるため、
@@ -374,7 +415,7 @@ header.header-hidden {
            ※ヘッダーの背景色を変えたら、この色も同じ値に直すこと
            ※影は元の太さの輪郭から落ちて縁が濁るので、細くする間は外す
              （元の指定: text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);） */
-        -webkit-text-stroke: 1.2px #100B06; /* 試用中。元は #644476 */
+        -webkit-text-stroke: 0; /* Rubik 試用中。Luckiest Guy の時は 1.2px #100B06（その前は #644476） */
         letter-spacing: 0.02em;
         /* 素の header h1 に入っている top:-2px（Montserrat時代の光学補正）は
            このフォントでは不要。打ち消すと文字の上下中心がヘッダーの中心
@@ -382,7 +423,10 @@ header.header-hidden {
            ※ h1 側はこの指定だと素のルール（後ろにあって同じ詳細度）に負けるので、
              実際の打ち消しは素の header h1 の直後に置いてある */
         top: 0;
-        font-size: 40px;
+        /* Rubik 試用中に 40px → 34px → 30px → 26px に小さくした。
+           （2段＝ATLAS／COMIC も試したが1段に戻した。2段の時は 18px で、
+             header h1 a に display:block; width:min-content; white-space:normal を付けていた） */
+        font-size: 26px;
         /* コミック体は行の余白（ascent/descent）が広く、フォントが読み込まれた
            瞬間にヘッダーの高さが変わりかねないので行高を固定しておく。
            これで中身の最大高＝検索ボックス(40px)のままヘッダーは68px */
@@ -1051,12 +1095,20 @@ body.dark-mode.page-database .manga-item {
 }
 
 /* ハードカバー質感フレーム（detail.cssの.detail-cover-frameと同じ表現） */
+/* 表紙の枠は全作品おなじ形（縦横比 2:3 ≈ 0.67）に固定し、画像は object-fit:cover で枠いっぱいに敷く。
+   判型ごとに書影の比率が違う（新書判 ≈0.64・B6判 ≈0.70）ので、そのまま並べると
+   上端と幅がガタガタになっていた。0.67 は両者の中間で、どちらも上下か左右が4%前後切れるだけ。
+   大きさの上限は以前の max-height:280px と同じ高さになる幅（280 × 2/3）。
+   ※以前は書影の形のまま（img に width/height:auto・max-height:280px）で、下端だけそろえていた */
 body.page-database .db-cover-frame {
     position: relative;
     align-self: center;
-    max-width: 100%;
+    width: 100%;
+    max-width: calc(280px * 2 / 3);
+    aspect-ratio: 2 / 3;
     margin-top: auto;
-    margin-bottom: 18px;
+    /* 表紙と下の作品タイトルの間。18px → 少し近づけて 10px（スマホは下のブロックで 10px → 6px） */
+    margin-bottom: 10px;
     border-radius: 2px;
     box-shadow:
         0 10px 22px rgba(0, 0, 0, 0.26),
@@ -1066,10 +1118,10 @@ body.page-database .db-cover-frame {
 
 body.page-database .db-cover-frame img {
     display: block;
-    width: auto;
-    height: auto;
-    max-height: 280px;
-    max-width: 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
     border-radius: inherit;
 }
 
@@ -1110,16 +1162,11 @@ body.page-database .db-cover-frame::after {
 }
 
 body.page-database .db-cover-frame .manga-cover-placeholder {
-    /* 実表紙とまったく同じ箱にする。
-       幅225pxは楽天から落としている画像（_ex=320）の実寸で、列が狭いときは
-       実表紙と同じく max-width:100% で列幅まで縮む。
-       178×248pxの固定にしていた頃は、カタログを6列にして1列が狭くなったぶん
-       白紙カバーだけが大きく飛び出していた。
-       比率も実際の書影を測った値（225×320＝0.70）にそろえる */
-    width: 225px;
-    max-width: 100%;
-    height: auto;
-    aspect-ratio: 225 / 320;
+    /* 実表紙とまったく同じ箱＝枠（2:3）いっぱいにする。
+       ※枠を固定する前は、幅225px（楽天の _ex=320 の実寸）・比率 225/320（0.70）で実表紙に合わせていた */
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
     border-radius: inherit;
 }
 
@@ -1198,22 +1245,22 @@ body.hide-titles.page-database .ranking-card h3 {
     body.page-database .db-cover-frame {
         /* 列幅いっぱいだと表紙が詰まって見えるので、少しだけ小さくして中央に置く */
         width: 90%;
-        margin-bottom: 10px;
+        margin-bottom: 6px;
         border-radius: 4px 1px 1px 4px;
         box-shadow:
             0 5px 12px rgba(0, 0, 0, 0.22),
             0 1px 3px rgba(0, 0, 0, 0.14);
     }
+    /* 表紙の枠は PC と同じく 2:3 固定（上の body.page-database .db-cover-frame）。
+       ここでは中身の img・白紙カバーを枠いっぱいにするだけ。
+       ※枠を固定する前は img を height:auto・白紙カバーを aspect-ratio 225/320（0.70）にしていた */
     body.page-database .db-cover-frame img {
-        height: auto;
-        max-width: 100%;
+        height: 100%;
     }
     body.page-database .db-cover-frame .manga-cover-placeholder {
         width: 100%;
-        height: auto;
-        /* 実際の書影を測った比率（225×320＝0.70）。
-           以前の 112/176（0.636）は実表紙より縦長で、白紙だけ背が高かった */
-        aspect-ratio: 225 / 320;
+        height: 100%;
+        aspect-ratio: auto;
     }
     body.page-database .manga-item:hover .db-cover-frame {
         transform: none;
@@ -1544,7 +1591,7 @@ body.dark-mode .cover-mark-text {
 }
 
 /* 下の区切り線（休止中）。
-   すぐ下に「話題の作品」の見出しが来て、そちらも同じ中央の線を持つため、
+   すぐ下に「定番」の見出しが来て、そちらも同じ中央の線を持つため、
    線が2本つづいて重たく見える。復活させる時はこのコメントを外して、
    上の margin-bottom を 36px に戻すこと。
 
@@ -1565,7 +1612,7 @@ body.dark-mode .cover-mark-text {
     display: none;
 }
 
-/* .grid-header（話題の作品＝下のカタログの見出し）も同じ見た目にそろえる。
+/* .grid-header（定番＝下のカタログの見出し）も同じ見た目にそろえる。
    別々に書くと片方だけ直して食い違うので、セレクタを並べて1か所で持つ */
 /* 見出しの下に、メインエリアの幅いっぱいの太い線を1本引く。色はヘッダーと同じ #100B06。
    以前は 文字の右に線を伸ばす形（flex ＋ ::after の flex:1）
@@ -1579,13 +1626,14 @@ body.dark-mode .cover-mark-text {
     margin-bottom: 14px;
 }
 
-/* 中身は「新着作品」「話題の作品」の文字。大きさの経緯：
+/* 中身は「新着」「定番」、棚の「アニメ化作品」「アクション」などの文字。大きさの経緯：
    18px（スマホ16px）→ サイドバーの見出しと同じ15px → 下の線を消したので区切りが弱くならないよう 18px（スマホ16px）に戻した */
 .new-series-title,
 .grid-title {
     font-size: 18px;
-    /* 少しだけ太く（Medium）。700 の太字は試して不採用、その後しばらく 400 だった */
-    font-weight: 500;
+    /* 太字にしない（Regular）。経緯：400 → 少しだけ太く 500（Medium）→ 太く見えるとのことで 400 に戻した。
+       700 の太字は試して不採用 */
+    font-weight: 400;
     /* 行の上下の余白を持たせない（以前は 1.4）。
        PCでは「新着作品」の文字の下端（ベースライン）が、左のサイドバーの「ジャンル」
        （15px・行高1.4・上の余白0）とちょうど同じ高さに来る。
@@ -1603,9 +1651,32 @@ body.dark-mode .cover-mark-text {
     }
 }
 
-/* 試用中：新着作品・話題の作品とも見出しの下の線を消す。
+/* 見出しの頭の盾のアイコン（新着・定番・アニメ化作品・テーマの棚すべて）。
+   Game Icons の shield（react-icons の GiShield。viewBox 512・パスはそのまま）を
+   mask で切り抜いて、文字と同じ色（currentColor）で塗る。
+   盾は 512 の枠の中で横 106〜406 しか使っていないので、枠の左右に枠の約2割ずつ透明な余白がある。
+   そのぶん margin-right は小さめ（見た目の文字との間隔は約0.45em）
+   ※経緯：塗りつぶした黒い四角（background: currentColor・0.6em）
+     → 枠線だけの四角（border: 1.5px solid currentColor）→ 今の盾。
+     その前は、棚の見出しだけ頭にテーマのアイコン（Phosphor の2トーン）を付けていた */
+.new-series-title::before,
+.grid-title::before {
+    content: '';
+    display: inline-block;
+    /* 大きさの経緯：0.8em → 少し大きく 1em */
+    width: 1em;
+    height: 1em;
+    margin-right: 0.24em;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 16c25 24 100 72 150 72v96c0 96-75 240-150 312-75-72-150-216-150-312V88c50 0 125-48 150-72z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 16c25 24 100 72 150 72v96c0 96-75 240-150 312-75-72-150-216-150-312V88c50 0 125-48 150-72z'/%3E%3C/svg%3E") center / contain no-repeat;
+    /* 文字の真ん中（ベースラインから約0.38em）に盾の中心が来る高さ（大きさを変えたら 0.38em − 高さの半分 に直す） */
+    vertical-align: -0.12em;
+}
+
+/* 試用中：新着・定番とも見出しの下の線を消す。
    線が無いと線用の下の余白（padding-bottom:10px）が浮くので消す。
-   話題の作品はその10pxを上に回して見出しを下げ、表紙に近づけている。
+   定番はその10pxを上に回して見出しを下げ、表紙に近づけている。
    新着作品は上に何も足さない（左の「ジャンル」と高さをそろえるため）。
    戻す時はこの2つのルールを消すだけでいい */
 .new-series-header,
@@ -1618,7 +1689,7 @@ body.dark-mode .cover-mark-text {
     padding-top: 10px;
 }
 
-/* 話題の作品の見出しだけの調整。
+/* 定番の見出しだけの調整。
    新着作品の見出しは下に横スクロール枠（padding-top:6px）が続くが、
    こちらは表紙がすぐ下に来るので、その 6px ぶんを margin で足して間隔をそろえる */
 .grid-header {
@@ -1638,7 +1709,7 @@ body.dark-mode .cover-mark-text {
 }
 */
 
-/* 段は2つ。段ごとに独立した横スクロール枠（.new-series-viewport）を
+/* 段数は database.js の NEW_SERIES_ROWS（今は1段）。段ごとに独立した横スクロール枠（.new-series-viewport）を
    database.js が作るので、送りも段ごとに独立する。
    段の間隔はカタログの行間（40px）に合わせる */
 .new-series-rows {
@@ -1844,6 +1915,59 @@ body.dark-mode .new-series-nav:hover {
     /* スマホは指のスワイプで送るのでボタンは出さない */
     .new-series-nav {
         display: none;
+    }
+}
+
+/* アニメ化作品・テーマ別の棚（新着と定番の間。アニメ化作品1段＋テーマ3段）。
+   見出し・横スクロール枠・送りボタン・表紙は新着作品のクラスをそのまま使い、
+   ここでは棚どうしの間隔と、見出しの右の「もっと見る」だけを足す */
+.theme-shelves[hidden] {
+    display: none;
+}
+
+.theme-shelf {
+    margin-bottom: 56px;
+}
+
+/* 見出しの文字を左、「もっと見る」を右端に */
+.theme-shelf-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.theme-shelf-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 12px;
+    line-height: 1;
+    color: var(--color-text-sub);
+    cursor: pointer;
+}
+
+.theme-shelf-more i {
+    font-size: 11px;
+}
+
+.theme-shelf-more:hover {
+    color: #100B06;
+}
+
+@media (max-width: 768px) {
+    /* 間隔は新着作品（スマホ 24px）にそろえる */
+    .theme-shelf {
+        margin-bottom: 24px;
+    }
+
+    .theme-shelf-more {
+        font-size: 11px;
     }
 }
 
@@ -2212,13 +2336,16 @@ body.dark-mode .page-btn.is-current::after {
     position: relative;
     margin: 0;
     padding: 0 16px;
-    /* ヘッダーのサイトタイトルと同じコミック体 */
-    font-family: 'Luckiest Guy', 'Montserrat', 'Noto Sans JP', sans-serif;
-    font-weight: 400;
-    /* スマホ（390px幅）で約47px、PCは最大120px（2026-11-25 に大きくした）。
-       直前は clamp(28px, 7.5vw, 72px)（スマホ約29px・PC最大72px）。
+    /* ヘッダーのサイトタイトルと同じ Roboto 600（直前は同じくヘッダーとそろえた Rubik 600）。
+       元はヘッダーと同じコミック体：'Luckiest Guy' 400 ＋ 白い輪郭線 0.03em で細らせていた */
+    font-family: 'Roboto', 'Montserrat', 'Noto Sans JP', sans-serif;
+    font-weight: 600;
+    /* スマホ（390px幅）で約47px、PCは最大72px（1段に戻した時に PC だけ 96px → 72px に小さくした。
+       その前、Rubik にした時にも PC だけ 120px → 96px に小さくしている。スマホは 12vw のままなので変わらない）。
+       その前は clamp(44px, 12vw, 120px)（2026-11-25 に大きくした）、
+       さらに前は clamp(28px, 7.5vw, 72px)（スマホ約29px・PC最大72px）。
        1行（ATLAS COMIC）だった頃は clamp(38px, 11vw, 112px) で画面いっぱいに出していた */
-    font-size: clamp(44px, 12vw, 120px);
+    font-size: clamp(44px, 12vw, 72px);
     line-height: 1;
     letter-spacing: 0.02em;
     /* 黒い文字だけ・影なし（サイトの黒 #100B06）。
@@ -2228,7 +2355,8 @@ body.dark-mode .page-btn.is-current::after {
          その前は右下にグレーの影を落とした立体風だった（文字 #FBF8F2 / 輪郭 0.025em #100B06 /
          影 text-shadow: 0.07em 0.07em 0 #7A7369） */
     color: #100B06;
-    -webkit-text-stroke: 0.03em #FFFFFF;
+    /* Roboto はウェイトで太さを選べるので輪郭線は使わない（Luckiest Guy の時は 0.03em #FFFFFF） */
+    -webkit-text-stroke: 0;
     text-align: center;
     white-space: nowrap;
     /* splash.js が .splash-visible を付けるまで隠しておく */
@@ -2239,12 +2367,12 @@ body.dark-mode .page-btn.is-current::after {
     opacity: 1;
 }
 
-/* タイトルは2段（上に ATLAS、下に COMIC）。HTMLは
-   <span class="splash-line">ATLAS</span> <span class="splash-line">COMIC</span> で、
-   間の空白は読み上げで「ATLAS COMIC」と続けて読ませるために残してある。
-   ※以前は1行（ATLAS COMIC）だった */
+/* タイトルは1段（ATLAS COMIC）。HTMLは
+   <span class="splash-line">ATLAS</span> <span class="splash-line">COMIC</span> のままで、
+   間の空白がそのまま単語間のスペースになる。
+   ※一時期は2段（上に ATLAS、下に COMIC）にしていた。戻す時は display: block にする */
 .splash-line {
-    display: block;
+    display: inline;
 }
 
 /* ===== ページヒーローバナー（共通） ===== */
@@ -3075,10 +3203,11 @@ body.dark-mode .nav-menu-col-sub .nav-menu-item.current {
            文字の箱を「大文字の上端〜ベースライン」に切り詰め、端末によらず
            アイコンの中心にそろえている。この2pxはそこからの見た目の補正 */
         top: 2px;
-        /* PC・スプラッシュと同じコミック体。ウェイトは1種類なので400固定 */
-        font-family: 'Luckiest Guy', 'Montserrat', 'Noto Sans JP', sans-serif;
-        font-weight: 400;
-        font-size: 24px !important;
+        /* PCと同じ Roboto（直前は Rubik、その前は Jost）。
+           元は PC・スプラッシュと同じコミック体：'Luckiest Guy' 400・letter-spacing 0.02em */
+        font-family: 'Roboto', 'Montserrat', 'Noto Sans JP', sans-serif;
+        font-weight: 600;
+        font-size: 17px !important; /* Rubik 試用中に 24px → 21px → 19px → 17px に小さくした（2段の時は 14px） */
         letter-spacing: 0.02em;
         /* 行高は検索トグル(34px)に固定。font-size を上げても
            ヘッダーの高さ(7px+34px+7px=48px)は変わらない */
@@ -3087,11 +3216,12 @@ body.dark-mode .nav-menu-col-sub .nav-menu-item.current {
         text-shadow: none !important;
         /* PCと同じ細らせ方。字の大きさに比例させる
            （PCは40pxに1.2px＝3%なので、24pxなら0.7px） */
-        -webkit-text-stroke: 0.7px #100B06 !important; /* 試用中。ヘッダー背景と同色。元は #644476 */
+        -webkit-text-stroke: 0 !important; /* Rubik 試用中。Luckiest Guy の時は 0.7px #100B06（その前は #644476） */
         background: none;
         border-radius: 0;
         overflow: visible;
     }
+    /* （2段を試した時は、ここに width:min-content; white-space:normal; line-height:1 を足していた） */
     header h1 a {
         display: block;
         font-size: inherit;
@@ -3306,6 +3436,98 @@ body.dark-mode .mm-close,
 body.dark-mode .mm-close .mm-icon {
     background: none;
     color: #FF5C7A;
+}
+
+/* ============================================
+   ホームのテーマ絞り込み（スマホ・タブレット）
+   サイドバーが消える 1024px 以下だけ、カタログの上に横スクロールのボタン列を出す。
+   PCは左のサイドバーの「テーマ」で同じことができるので出さない。
+   列は画面の端まで流したいので、main の左右の余白ぶん外へ広げて内側に同じだけ余白を戻す
+   ============================================ */
+.theme-chips {
+    display: none;
+}
+
+@media (max-width: 1024px) {
+    .theme-chips {
+        display: flex;
+        gap: 8px;
+        /* 選択中のボタンを真ん中へ送る計算（database.js）で offsetLeft の基準にする */
+        position: relative;
+        /* 上下の余白（2px・4px）はタグの影が横スクロールの枠で切れないためのもの。
+           そのぶん margin を詰めて、列の位置は変えていない */
+        margin: -10px -20px 24px;
+        padding: 2px 20px 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .theme-chips::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* 作品ページの表紙の下のテーマのタグ（detail.css の .theme-tag）と同じ、白い丸いタグ。
+       頭にテーマごとの2トーンアイコン。色は使わず白黒だけ */
+    .theme-chip {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 14px 0 11px;
+        border: 1px solid #ECE8E1;
+        border-radius: 999px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(16, 11, 6, 0.05), 0 2px 8px rgba(16, 11, 6, 0.04);
+        color: #2B2B2B;
+        font-family: 'Noto Sans JP', sans-serif;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        white-space: nowrap;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* アイコンは字形が届く前から場所を取っておく（届いた時にボタンの幅が変わらないように）。
+       色は文字と同じ（選択中は一緒に白へ反転する） */
+    .theme-chip i {
+        flex: 0 0 auto;
+        width: 1em;
+        height: 1em;
+        font-size: 16px;
+    }
+
+    /* 選択中はヘッダーと同じ黒（#100B06）に反転（作品ページのタグのホバーと同じ） */
+    .theme-chip.active {
+        border-color: #100B06;
+        background: #100B06;
+        color: #fff;
+    }
+}
+
+@media (max-width: 768px) {
+    .theme-chips {
+        gap: 6px;
+        margin: -10px -16px 16px;
+        padding: 2px 16px 4px;
+    }
+
+    /* スマホはタグを小さく。作品ページのスマホのタグ（detail.css の .theme-tag）と同じ大きさ。
+       （以前はタブレットと同じ 高さ32px・文字12px・アイコン16px） */
+    .theme-chip {
+        gap: 4px;
+        height: 24px;
+        padding: 0 10px 0 8px;
+        font-size: 10.5px;
+        letter-spacing: 0.03em;
+    }
+
+    .theme-chip i {
+        font-size: 12px;
+    }
 }
 
 /* ============================================

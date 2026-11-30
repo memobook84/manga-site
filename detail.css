@@ -343,7 +343,8 @@
 .detail-title {
     font-size: 30px;
     color: var(--color-text);
-    margin: 0 0 8px;
+    /* すぐ下がメタ欄（著者〜）。単行本ページ（.volume-title-row）と同じく 42px 空ける */
+    margin: 0 0 42px;
     line-height: 1.4;
     font-family: var(--font-heading);
     font-weight: 400;
@@ -352,13 +353,8 @@
     min-height: 1.4em;
 }
 
-.detail-author-line {
-    font-size: 15px;
-    color: #888;
-    margin: 0;
-    font-family: 'Noto Sans JP', sans-serif;
-    font-weight: 300;
-}
+/* 著者はメタ欄の先頭（「著者」の行）に移した。
+   （以前はタイトル直下に .detail-author-line として灰色 #888・15px・細字で出していた） */
 
 /* ブックマークボタン
    表紙の右下に重ねる丸ボタン。枠線もグラデも入れない。
@@ -498,39 +494,13 @@ body.dark-mode .detail-divider {
     border-top-color: #333;
 }
 
-/* メタ情報グリッド */
-/* メタ情報（スペックシート型 / volumeページと共通デザイン） */
-/* メタ情報の見出し。ストーリー見出しと同じ体裁（文字＋右に伸びる区切り線） */
-.detail-meta-title {
-    display: flex;
-    align-items: center;
-    gap: 0;
-    font-size: 15px;
-    color: var(--color-text);
-    /* タイトル・著者名から少し離す */
-    margin: 42px 0 18px;
-    padding: 0;
-    border: none;
-    font-family: 'Inter', 'Noto Sans JP', sans-serif;
-    font-weight: 400;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    line-height: 1.15;
-}
-
-.detail-meta-title::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    margin-left: 16px;
-    background: var(--color-border, #e5e1dc);
-}
-
+/* メタ情報（スペックシート型 / volumeページと共通デザイン）
+   単行本ページと同じく見出しは付けない。
+   （以前は見出し「作品情報」.detail-meta-title を、ストーリー見出しと同じ体裁で上に付けていた） */
 .detail-meta {
     display: grid;
     /* 1fr だと情報カラム（PCで約790px）いっぱいに広がり、
-       値が短いぶん左右の間延びが目立つ。列幅に上限を付けて左に寄せる。
-       ※見出し「作品情報」の線は他の見出しと終端を揃えるため右端まで伸ばす（幅は揃えない） */
+       値が短いぶん左右の間延びが目立つ。列幅に上限を付けて左に寄せる */
     --meta-col: 220px;
     --meta-gap: 32px;
     grid-template-columns: repeat(2, minmax(0, var(--meta-col)));
@@ -668,6 +638,103 @@ body.dark-mode .detail-divider {
     display: none;
 }
 
+/* スマホだけ出す、まとめた項目（刊行）。PCでは隠す。
+   .meta-item の display:flex に勝つよう .detail-meta から書く */
+.detail-meta .meta-sp-only {
+    display: none;
+}
+
+/* まとめた値の区切り（「集英社／」「ジャンプコミックス」など）。
+   1つずつをかたまりにして、折り返す時は区切りの所で次の行へ送る
+   （1つが列の幅より長い時だけ、その中で折り返す） */
+.meta-seg {
+    display: inline-block;
+    max-width: 100%;
+}
+
+/* タイトルのすぐ下のテーマのタグ（アクション・SFなど）。左にそろえ、
+   入りきらなければ折り返す。押すとホームをそのテーマで絞り込む。
+   タグがある作品では、タイトルの下の余白（42px）をタグの下に回す
+   （タイトル → 14px → タグ → 36px → メタ欄）。タグが無い作品は今までどおりタイトル → 42px → メタ欄。
+   （以前は表紙のすぐ下に、表紙の幅の中で中央そろえ・上 22px で並べていた。
+     その前は作品情報の最後の行に、紙色の四角いタグで並べていた） */
+.detail-themes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
+    margin: 0 0 36px;
+}
+
+.detail-title:has(+ .detail-themes:not([hidden])) {
+    margin-bottom: 14px;
+}
+
+.detail-themes[hidden] {
+    display: none;
+}
+
+/* 白い丸いタグ。頭にテーマごとの2トーンアイコン。色は使わず白黒だけ。
+   ごく淡い影で紙から少し浮かせ、ホバーでヘッダーと同じ黒（#100B06）に反転する。
+   （黒い地に白文字のタグも試したが、良くなかったので白に戻した）
+   （一時期アイコンにテーマごとの色を付け、ホバーで枠と地にその色を差していた）
+   （長方形のタグ＝角丸3px・10pxも試したが、丸いタグに戻した） */
+.theme-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 11px 0 9px;
+    border: 1px solid #ECE8E1;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(16, 11, 6, 0.05), 0 2px 8px rgba(16, 11, 6, 0.04);
+    color: #2B2B2B;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+/* アイコンは字形が届く前から場所を取っておく（届いた時にタグの幅が変わらないように）。
+   色は文字と同じ（ホバーで一緒に白へ反転する） */
+.theme-tag i {
+    flex: 0 0 auto;
+    width: 1em;
+    height: 1em;
+    font-size: 13px;
+}
+
+.theme-tag:hover {
+    border-color: #100B06;
+    background: #100B06;
+    color: #fff;
+}
+
+/* スマホは画面が狭いので、タグを少し詰める（入りきらなければ2段になる）。
+   位置と余白は下のスマホの並び順のブロックで決めている */
+@media (max-width: 768px) {
+    .detail-themes {
+        gap: 5px;
+    }
+
+    .theme-tag {
+        gap: 4px;
+        height: 24px;
+        padding: 0 10px 0 8px;
+        font-size: 10.5px;
+        letter-spacing: 0.03em;
+    }
+
+    .theme-tag i {
+        font-size: 12px;
+    }
+}
+
 /* ストーリー */
 .detail-description {
     margin-bottom: 30px;
@@ -699,9 +766,8 @@ body.dark-mode .detail-divider {
     background: var(--color-border, #e5e1dc);
 }
 
-/* 見出し左の小さな四角（ヘッダーと同じ黒。以前はテーマ紫 #4B2C82）。ストーリー／作品情報／シリーズ一覧で共通 */
+/* 見出し左の小さな四角（ヘッダーと同じ黒。以前はテーマ紫 #4B2C82）。ストーリー／シリーズ一覧で共通 */
 .detail-description h2::before,
-.detail-meta-title::before,
 .volumes-title::before {
     content: '';
     flex: 0 0 auto;
@@ -809,9 +875,8 @@ body.dark-mode .detail-divider {
     background: var(--color-border, #e5e1dc);
 }
 
-/* 見出し（作品情報／ストーリー／シリーズ一覧）の右に伸びる区切り線は試用で消している。
-   戻す時はこのルールを消すだけでよい（線の定義は上の3つの ::after にそのまま残してある） */
-.detail-meta-title::after,
+/* 見出し（ストーリー／シリーズ一覧）の右に伸びる区切り線は試用で消している。
+   戻す時はこのルールを消すだけでよい（線の定義は上の2つの ::after にそのまま残してある） */
 .detail-description h2::after,
 .volumes-title::after {
     display: none;
@@ -827,40 +892,23 @@ body.dark-mode .detail-divider {
 }
 
 /* PCは見出しと中身の間を少し広げて、見出しだと分かりやすくする。
-   作品情報・ストーリー・シリーズ一覧の3つとも 28px にそろえる
+   ストーリー・シリーズ一覧の2つとも 28px にそろえる
    （.detail-description h2 と .volumes-header の素のルールより後ろに置かないと負ける）
-   （以前は 作品情報／ストーリー＝18px、シリーズ一覧＝24px。タブレット・スマホは据え置き） */
+   （以前は ストーリー＝18px、シリーズ一覧＝24px。タブレット・スマホは据え置き） */
 @media (min-width: 1025px) {
-    .detail-meta-title,
     .detail-description h2,
     .volumes-header {
         margin-bottom: 28px;
     }
 }
 
-/* PCは作品情報を下に寄せ、いちばん下の行の下端を左の表紙の下端にそろえる
-   （タイトル・著者は上に残す）。.detail-info は .detail-container（flex の横並び）の
-   stretch で表紙と同じ高さになるので、見出しの上を margin-top:auto で空けて下へ押し下げる。
-   右側の方が高くなる作品（タイトルが長い等）でも詰まりすぎないよう、
-   著者名の下に元の見出しの上余白と同じ 42px を最低限確保する */
+/* PCのメタ欄は単行本ページと同じく、タイトルのすぐ下（42px空けて）に置く。
+   （以前は .detail-info を flex の縦並びにし、見出し「作品情報」に margin-top:auto を付けて
+     メタ欄を下へ押し下げ、いちばん下の行を表紙の下端から 24px 上にそろえていた。
+     タイトル・著者は上に残し、著者名の下に最低 42px 確保していた） */
 @media (min-width: 1025px) {
-    .detail-info {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .detail-author-line {
-        margin-bottom: 42px;
-    }
-
-    .detail-meta-title {
-        margin-top: auto;
-    }
-
-    /* 表紙の下端ぴったりだと下に行き過ぎに見えたので、そこから 24px 上げる。
-       行の間も詰めてコンパクトに（20px → 12px） */
+    /* 行の間を詰めてコンパクトに（20px → 12px） */
     .detail-meta {
-        margin-bottom: 24px;
         row-gap: 12px;
     }
 
@@ -873,7 +921,7 @@ body.dark-mode .detail-divider {
         line-height: 1.35;
     }
 
-    /* 表紙は読み込まれるまで高さ0なので、そのままだと作品情報が上に出てから下へ飛ぶ。
+    /* 表紙は読み込まれるまで高さ0なので、そのままだと下のストーリーが上に出てから下へ飛ぶ。
        表紙の高さが決まるまで（ブックマークボタンに .is-ready が付くまで）は、
        一般的な単行本の表紙の高さ（幅300px × 1.42 ≒ 426px）を仮に確保しておく */
     .detail-image:has(.follow-button:not(.is-ready)) {
@@ -1388,9 +1436,11 @@ body.dark-mode .range-field input {
         font-size: 17px;
     }
 
+    /* スマホのメタ欄は2列。項目をまとめて（出版社・レーベル／刊行）3段に収める。
+       （ラベル左・値右の表の形＝1行1項目も試したが、2列に戻した） */
     .detail-meta {
         grid-template-columns: repeat(2, 1fr);
-        /* モバイルは従来どおり幅いっぱい（PC用の上限を解除） */
+        /* モバイルは幅いっぱい（PC用の上限を解除） */
         max-width: none;
         column-gap: 20px;
         /* 縦に間延びして見えたので詰めた（16px → 10px） */
@@ -1402,20 +1452,22 @@ body.dark-mode .range-field input {
         gap: 1px;
     }
 
+    .detail-meta .meta-pc-only {
+        display: none;
+    }
+
+    .detail-meta .meta-sp-only {
+        display: flex;
+    }
+
+    .detail-meta .meta-sp-only[hidden] {
+        display: none;
+    }
+
     /* スマホの文字サイズはタイトル17pxを頂点に段を付ける。
        タイトル17 → 見出し13 → 本文・値13 → ラベル10。
        本文を15pxのままにするとタイトルとの差が2pxしかなく、
        どこが見出しでどこが中身か分からなくなる */
-    .detail-author-line {
-        font-size: 12.5px;
-    }
-
-    /* 見出しも「ストーリー」と同じサイズに揃える */
-    .detail-meta-title {
-        font-size: 13px;
-        margin: 22px 0 14px;
-    }
-
     .meta-label {
         font-size: 10px;
         line-height: 1.3;
@@ -1452,14 +1504,13 @@ body.dark-mode .range-field input {
         line-height: 1.85;
     }
 
-    /* 「シリーズ一覧」もストーリー／作品情報と同じサイズに揃える */
+    /* 「シリーズ一覧」もストーリーと同じサイズに揃える */
     .volumes-title {
         font-size: 13px;
     }
 
     /* 文字が小さくなるぶん、左のブロックと余白も少し詰める（PCより一回り小さく。7px → 9px に大きくした） */
     .detail-description h2::before,
-    .detail-meta-title::before,
     .volumes-title::before {
         width: 9px;
         height: 9px;
@@ -1467,7 +1518,6 @@ body.dark-mode .range-field input {
     }
 
     .detail-description h2::after,
-    .detail-meta-title::after,
     .volumes-title::after {
         margin-left: 12px;
     }
@@ -1569,7 +1619,7 @@ body.dark-mode .range-field input {
     }
 }
 
-/* スマホの並び順（表紙 → タイトル・著者 → 作品情報 → ストーリー → シリーズ一覧）。
+/* スマホの並び順（表紙 → タイトル → 作品情報（著者〜） → ストーリー → シリーズ一覧）。
    ※以前はストーリーを作品情報より上に出していたが、2026-11-25 に作品情報を上へ戻した。
    ストーリーは .detail-container の外にあるので、入れ物2つを display:contents で
    ほどいて .detail-main 直下に並べ、order で順番を付け直す。
@@ -1591,20 +1641,22 @@ body.dark-mode .range-field input {
         padding: 8px 20px 0;
     }
 
+    /* 上の表紙（タグ）との間は 28px（以前は 48px で空きすぎに見えた）。
+       すぐ下のメタ欄（著者〜）との間は、単行本ページのスマホと同じ 24px。
+       （以前はタイトル → 8px → 著者行 → 22px → 見出し「作品情報」 → 12px → メタ欄） */
     .detail-title {
         order: 2;
-        margin: 48px 20px 8px;
+        margin: 28px 20px 24px;
     }
 
-    .detail-author-line {
+    /* タイトルの下のテーマのタグ。タグがある作品は タイトル → 12px → タグ → 22px → メタ欄 */
+    .detail-themes {
         order: 3;
-        margin: 0 20px;
+        margin: 0 20px 22px;
     }
 
-    /* 著者名との間は 22px */
-    .detail-meta-title {
-        order: 4;
-        margin: 22px 20px 12px;
+    .detail-title:has(+ .detail-themes:not([hidden])) {
+        margin-bottom: 12px;
     }
 
     .detail-meta {
@@ -1914,7 +1966,6 @@ body.dark-mode .range-field input {
     font-size: 11px;
     font-weight: 400;
     letter-spacing: 0.18em;
-    /* 高さを固定して、PCでは右のボタン列と中心をそろえる */
     display: inline-flex;
     align-items: center;
     height: 26px;
@@ -1936,10 +1987,16 @@ body.dark-mode .range-field input {
     }
     */
 
+    /* 表紙は下寄せにして、表紙の下端を右の View Volume / Amazon ボタンの下端にそろえる。
+       下の余白を .quickview-info の下の余白（24px）と同じにしているのがそろえの仕掛け。
+       ※このブロックの .quickview-info の padding（下36px）は、後ろにある共通の
+         .quickview-info（下24px）に上書きされて効いていない。実際に効いている24pxに合わせている。
+       上は巻位置タグ（左上）の分を空ける。上下の合計は以前（48px＋72px）と同じなので
+       ポップアップの大きさは変わらず、表紙だけが下がる */
     .quickview-cover {
         flex: 0 0 356px;
-        /* 下を厚めに取って表紙を持ち上げ、VOL.タグと重ならない帯を作る */
-        padding: 48px 34px 72px;
+        align-items: flex-end;
+        padding: 96px 34px 24px;
     }
 
     .quickview-cover-img img,
@@ -1971,11 +2028,10 @@ body.dark-mode .range-field input {
         height: 40px;
     }
 
-    /* VOL.タグは表紙イラストに重ならないよう下端寄りに置く。
-       （以前は右下の VIEW VOLUME ボタンと高さを揃えていたが、
-         ポップアップ拡大で表紙が伸び、タグに掛かるようになったため優先度を変えた） */
+    /* 巻位置タグ（例: 1 / 30）はPCでは表紙パネルの左上に置く（スマホは左下のまま） */
     .quickview-vol-tag {
-        bottom: 18px;
+        top: 18px;
+        bottom: auto;
     }
 }
 
@@ -2033,7 +2089,8 @@ body.dark-mode .range-field input {
 
 /* 見出しの無い行だけ（今は 発売日・価格・レーベル）の時は、表にすると値だけが
    浮いて見えるので、線と行の余白を外してタイトルの直下にタグの形で並べる。
-   タグは表紙左下の巻位置タグ（.quickview-vol-tag）と同じ紙色・角丸。幅が足りなければ折り返す。
+   タグは作品ページのテーマのタグ（.theme-tag）と同じ、白い丸いタグ（細い枠＋ごく淡い影）。幅が足りなければ折り返す。
+   （以前は表紙左下の巻位置タグ（.quickview-vol-tag）と同じ紙色 #F2EFE9・角丸3px・文字 #555 の四角いタグ）
    「（税込）」の全角カッコは字の外側に半角ぶんの空きを持っていて、タグの左右の余白が
    不揃いになるので、palt（詰め組み）で空きを取る */
 .quickview-meta:not(:has(dt)) {
@@ -2052,13 +2109,28 @@ body.dark-mode .range-field input {
 .quickview-meta:not(:has(dt)) dd {
     display: inline-flex;
     align-items: center;
-    height: 24px;
-    padding: 0 10px;
-    border-radius: 3px;
-    background: #F2EFE9;
-    font-size: 11.5px;
-    color: #555;
+    height: 26px;
+    padding: 0 11px;
+    border: 1px solid #ECE8E1;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(16, 11, 6, 0.05), 0 2px 8px rgba(16, 11, 6, 0.04);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    color: #2B2B2B;
     white-space: nowrap;
+}
+
+/* スマホは作品ページのスマホのタグと同じ大きさに */
+@media (max-width: 768px) {
+    .quickview-meta:not(:has(dt)) dd {
+        height: 24px;
+        padding: 0 10px;
+        font-size: 10.5px;
+        letter-spacing: 0.03em;
+    }
 }
 
 .quickview-desc {
@@ -2159,29 +2231,39 @@ body.dark-mode .range-field input {
     fill: currentColor;
 }
 
+/* View Volume（巻ページへ）。ボタンではなく文字だけのリンク。
+   （以前は灰色 #5A5A5A の塗りボタン。padding 0 22px・角丸3px・ホバーで #3A3A3A）
+   高さ40pxは残して、隣の Amazon ボタンと行の高さをそろえている */
 .quickview-link {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
-    /* VOL.タグと高さをそろえる計算の基準になるので固定値にする */
+    gap: 8px;
     height: 40px;
-    padding: 0 22px;
-    background: #5A5A5A;
-    color: #fff;
+    padding: 0;
+    background: none;
+    color: #2B2B2B;
     font-family: 'Montserrat', sans-serif;
-    font-size: 11px;
-    font-weight: 400;
-    letter-spacing: 0.18em;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     text-decoration: none;
-    border-radius: 3px;
-    transition: background 0.18s ease;
+    transition: color 0.18s ease;
 }
 
-/* .quickview-read と同じく、ホバーで横に伸びるのはやめて色だけ変える */
+/* ホバーは文字に下線を引くだけ（横に伸びる動きは入れない） */
 .quickview-link:hover {
-    background: #3A3A3A;
+    color: #000;
+}
+
+.quickview-link:hover span {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/* 文字リンクの隣にくっつくと詰まって見えるので、Amazon は行の右端に置く */
+.quickview-buy {
+    margin-left: auto;
 }
 
 /* ---- 前後の巻へ移動する左右ボタン ----
@@ -2279,9 +2361,8 @@ body.dark-mode .range-field input {
     .quickview-info {
         padding: 20px 22px 22px;
     }
-    .quickview-link {
-        flex: 1;
-    }
+    /* 以前は View Volume をボタンとして横いっぱいに伸ばしていた（flex:1）。
+       文字リンクにしたので伸ばさない */
 }
 
 /* スマホのポップアップを縦に伸ばす。幅（max-width:360px）は変えず高さだけ足す。
@@ -2315,8 +2396,12 @@ body.dark-mode .range-field input {
         padding: 24px 22px 26px;
     }
 
+    /* あらすじ欄は文の量にかかわらず常に7行分の高さを取る。
+       短い巻でポップアップが縮むと、巻を送るたびに大きさが変わり、
+       カルーセルの左右の巻とも上下がずれて見えるため */
     .quickview-desc {
         -webkit-line-clamp: 7;
+        height: calc(1.75em * 7);
     }
 }
 

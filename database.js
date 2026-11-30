@@ -3,7 +3,7 @@ let currentPage = 1;
 let totalPages = 1;
 let isLoading = false;
 let currentKeyword = '';
-let currentFilter = null; // { type: 'publisher'|'genre'|'label'|'ranking', value: string }
+let currentFilter = null; // { type: 'publisher'|'genre'|'label'|'theme'|'ranking', value: string }
 
 // キャッシュ済み全データ（フィルタ用）
 let cachedAllData = null;
@@ -209,12 +209,14 @@ async function loadNewSeries() {
     return newSeriesCache;
 }
 
-// 新着を出す段数。24件なら12件ずつの2段になる
-const NEW_SERIES_ROWS = 2;
+// 新着を出す段数。下のアニメ化作品・テーマの棚（1段ずつ）とそろえて1段。
+// 以前は2段（24件なら12件ずつ）だった。戻す時はここを 2 にするだけでいい
+const NEW_SERIES_ROWS = 1;
 
 // 1段ぶんの横スクロール枠を組み立てる。段ごとに独立して送れるよう、
-// それぞれが自分の矢印を持つ
-function buildNewSeriesRow(chunk, offset, base) {
+// それぞれが自分の矢印を持つ。新着作品とテーマ別の棚で共用。
+// entries は { title, item } の配列（item は createImageElement に渡す形）
+function buildScrollRow(entries) {
     const viewport = document.createElement('div');
     viewport.className = 'new-series-viewport';
     viewport.innerHTML = `
@@ -228,28 +230,33 @@ function buildNewSeriesRow(chunk, offset, base) {
     `;
 
     const row = viewport.querySelector('.new-series-row');
-    chunk.forEach((r, i) => {
+    entries.forEach(({ title, item }) => {
+        const card = document.createElement('div');
+        card.className = 'new-series-item';
+        card.innerHTML = `
+            <div class="db-cover-frame">${createImageElement(item, 280, homeCoverSize())}</div>
+            <h3>${title}</h3>
+        `;
+        card.addEventListener('click', () => goToDetail(title, item));
+        row.appendChild(card);
+    });
+
+    return viewport;
+}
+
+function buildNewSeriesRow(chunk, offset, base) {
+    return buildScrollRow(chunk.map((r, i) => ({
         // fields: title, author, publisher, cover, isbn, firstDate, volumeCount
-        const item = {
+        title: r[0],
+        item: {
             title: r[0],
             author: r[1],
             imageUrl: r[3] ? base + r[3] : '',
             isbn: r[4] || '',
             hasRealCover: true,
             color: generateColor(r[0] || '', offset + i),
-        };
-
-        const card = document.createElement('div');
-        card.className = 'new-series-item';
-        card.innerHTML = `
-            <div class="db-cover-frame">${createImageElement(item, 280, homeCoverSize())}</div>
-            <h3>${r[0]}</h3>
-        `;
-        card.addEventListener('click', () => goToDetail(r[0], item));
-        row.appendChild(card);
-    });
-
-    return viewport;
+        },
+    })));
 }
 
 async function renderNewSeries() {
@@ -418,16 +425,191 @@ function setupNewSeriesNav(viewport) {
     sync();
 }
 
+// ===== アニメ化作品・テーマ別の棚（data/anime.json・data/genres.json × data/manga-all.json）=====
+// 新着作品の下に横スクロールの棚を並べる。いちばん上は毎回「アニメ化作品」で固定、
+// その下にテーマ（アクション・恋愛…）の棚を3段。どのテーマを出すかはページを開くたびにランダムで、
+// 棚の中の作品も毎回シャッフルする。
+// 同じ作品が2つの棚に出ないよう、先の棚で使った作品は後の棚から外す
+const THEME_SHELF_COUNT = 3;
+// 1棚の作品数。表紙つきの作品がこれより少ないテーマ（サスペンス・音楽など）は棚にしない
+const THEME_SHELF_SIZE = 20;
+let themeShelvesRendered = false;
+let themeShelvesLoading = false;
+let themeShelvesNavReady = false;
+
+// アニメ化の索引（scripts/collect-anime.js が AniList から作ったもの。detail.js と同じファイル）。
+// キーは normalizeSearchKey 済みの作品名。取れなければ空＝アニメ化作品の棚を出さない
+let animeIndexPromise = null;
+
+function loadAnimeIndex() {
+    if (!animeIndexPromise) {
+        animeIndexPromise = fetch('/data/anime.json')
+            .then(res => (res.ok ? res.json() : {}))
+            .catch(() => ({}));
+    }
+    return animeIndexPromise;
+}
+
+// カタログ1ページ目と同じく、表紙は候補（巻ちがい）からランダムに1枚選ぶ。
+// manga-all.json の中身は絞り込みでも使うので書き換えず、写しを作って返す
+function shelfItem(src, index) {
+    const covers = (src.coverCandidates || []).filter(c => c.hasRealCover);
+    const pick = covers.length ? covers[Math.floor(Math.random() * covers.length)] : null;
+    const item = adaptItem(pick ? { ...src, imageUrl: pick.imageUrl, isbn: pick.isbn, hasRealCover: true } : src, index);
+    item.displayTitle = src.displayTitle || src.title;
+    return item;
+}
+
+// 棚1つぶん（見出し＋横スクロール1段）。onMore を渡すと見出しの右に「もっと見る」を出す。
+// 見出しの頭の四角は CSS（.new-series-title::before）が付ける
+function buildShelf(title, entries, offset, onMore) {
+    const shelf = document.createElement('section');
+    shelf.className = 'theme-shelf';
+    shelf.innerHTML = `
+        <div class="new-series-header theme-shelf-header">
+            <h2 class="new-series-title">${title}</h2>
+            ${onMore ? '<button type="button" class="theme-shelf-more">もっと見る<i class="ph-bold ph-caret-right" aria-hidden="true"></i></button>' : ''}
+        </div>
+    `;
+    shelf.appendChild(buildScrollRow(entries.map(({ src }, i) => {
+        const item = shelfItem(src, offset + i);
+        return { title: item.displayTitle, item };
+    })));
+    if (onMore) shelf.querySelector('.theme-shelf-more').addEventListener('click', onMore);
+    return shelf;
+}
+
+// 見出しはテーマ名だけ。以前は頭にテーマのアイコン（THEME_GENRE_ICONS）を付けていた
+function buildThemeShelf(code, entries, offset) {
+    // 「もっと見る」＝そのテーマで絞り込んだカタログ（サイドバーの「テーマ」を押したのと同じ）
+    return buildShelf(THEME_GENRE_LABELS[code] || code, entries, offset, () => {
+        applyFilter({ type: 'theme', value: code });
+        centerActiveChip();
+        window.scrollTo(0, 0);
+    });
+}
+
+// アニメ化作品の棚。アニメ化での絞り込みは無いので「もっと見る」は出さない
+// （以前は頭にテレビのアイコン ph-television-simple を付けていた）
+function buildAnimeShelf(entries, offset) {
+    return buildShelf('アニメ化作品', entries, offset);
+}
+
+// 候補をシャッフルして、まだどの棚にも出ていない作品を THEME_SHELF_SIZE 件まで取る
+function pickShelf(entries, used) {
+    const picks = [];
+    for (const entry of shuffled(entries)) {
+        if (picks.length >= THEME_SHELF_SIZE) break;
+        if (used.has(entry.key)) continue;
+        // 同じ棚の中での重複（同じ作品の版ちがい）も、ここで1つにまとまる
+        used.add(entry.key);
+        picks.push(entry);
+    }
+    return picks;
+}
+
+async function renderThemeShelves() {
+    const container = document.getElementById('theme-shelves');
+    if (!container || themeShelvesLoading) return;
+    themeShelvesLoading = true;
+
+    let all, index, anime;
+    try {
+        [all, index, anime] = await Promise.all([loadAllDataAndFilter(), loadThemeGenreIndex(), loadAnimeIndex()]);
+    } catch (err) {
+        themeShelvesLoading = false;
+        return;   // 読めなければ棚を出さないだけ（次に一覧を出し直した時にもう一度試す）
+    }
+
+    // 作品を「アニメ化作品」と「テーマ → 作品」に振り分ける。表紙の無い作品は棚に出さない。
+    // key は重複を見分けるための作品名（版ちがいでも同じキーになる）
+    const animeWorks = [];
+    const byTheme = new Map();
+    all.forEach(src => {
+        if (!src.hasRealCover) return;
+        const name = extractSeriesName(src.displayTitle || src.title);
+        const entry = { src, key: normalizeSearchKey(name) };
+        if (anime[entry.key]) animeWorks.push(entry);
+        themeGenresFor(index, name).forEach(code => {
+            if (!byTheme.has(code)) byTheme.set(code, []);
+            byTheme.get(code).push(entry);
+        });
+    });
+
+    const used = new Set();
+    container.innerHTML = '';
+    let offset = 0;
+    let made = 0;
+
+    // いちばん上はアニメ化作品（毎回固定）
+    const animePicks = pickShelf(animeWorks, used);
+    if (animePicks.length >= THEME_SHELF_SIZE / 2) {
+        container.appendChild(buildAnimeShelf(animePicks, offset));
+        offset += animePicks.length;
+        made++;
+    }
+
+    // その下にテーマの棚をランダムで3つ
+    const themes = shuffled([...byTheme.keys()].filter(code => byTheme.get(code).length >= THEME_SHELF_SIZE));
+    let themeMade = 0;
+    for (const code of themes) {
+        if (themeMade >= THEME_SHELF_COUNT) break;
+        const candidates = byTheme.get(code).filter(entry => !used.has(entry.key));
+        // 先の棚と作品がかぶりすぎて半分も残らないテーマは飛ばす
+        if (candidates.length < THEME_SHELF_SIZE / 2) continue;
+        const picks = pickShelf(candidates, used);
+        container.appendChild(buildThemeShelf(code, picks, offset));
+        offset += picks.length;
+        themeMade++;
+        made++;
+    }
+
+    themeShelvesLoading = false;
+    if (!made) return;
+    themeShelvesRendered = true;
+    // 読み込んでいる間に絞り込み・ページ送りされていたら、出すのは戻ってきた時
+    if (showHomeExtras()) showThemeShelves(container);
+}
+
+// 送りボタンは幅を測って組むので、初めて見える状態になった時に1回だけ組む
+// （hidden のままだと clientWidth が0で、次へボタンが出ないまま固まる）
+function showThemeShelves(container) {
+    container.hidden = false;
+    if (themeShelvesNavReady) return;
+    themeShelvesNavReady = true;
+    container.querySelectorAll('.new-series-viewport').forEach(setupNewSeriesNav);
+}
+
+function updateThemeShelves(show) {
+    const container = document.getElementById('theme-shelves');
+    if (!container) return;
+    if (!show) {
+        container.hidden = true;
+        return;
+    }
+    if (themeShelvesRendered) {
+        showThemeShelves(container);
+        return;
+    }
+    renderThemeShelves();
+}
+
+// 新着作品・テーマ別の棚・「定番」の見出しを出すのは
+// 「ホーム・1ページ目・フィルタなし・検索なし」の時だけ
+function showHomeExtras() {
+    return isHomePage() && currentPage === 1 && !currentFilter && !currentKeyword;
+}
+
 // 一覧の状態に合わせて新着欄を出し入れする。
-// 出すのは「ホーム・1ページ目・フィルタなし・検索なし」の時だけ。
-// 下のグリッドの見出し（話題の作品）も同じ条件で一緒に出し入れする。
+// 下のグリッドの見出し（定番）とテーマ別の棚も同じ条件で一緒に出し入れする。
 // 2ページ目以降や絞り込み中は中身が入れ替わるので、見出しだけ残さない
 function updateNewSeries() {
     const section = document.getElementById('new-series');
     const gridHeader = document.getElementById('grid-header');
 
-    const show = isHomePage() && currentPage === 1 && !currentFilter && !currentKeyword;
+    const show = showHomeExtras();
     if (gridHeader) gridHeader.hidden = !show;
+    updateThemeShelves(show);
 
     if (!section) return;
     if (!show) {
@@ -586,6 +768,13 @@ async function getFilteredData() {
             filtered = allData.filter(item =>
                 normalizeLabel(item.label).startsWith(target)
             );
+        } else if (currentFilter.type === 'theme') {
+            // テーマ（アクション・SFなど）は manga-all.json に無く、data/genres.json を作品名で引く。
+            // キーの作り方は scripts/collect-genres.js と同じ（extractSeriesName → normalizeSearchKey）
+            const index = await loadThemeGenreIndex();
+            filtered = allData.filter(item =>
+                themeGenresFor(index, extractSeriesName(item.displayTitle || item.title)).includes(currentFilter.value)
+            );
         }
         // ranking: データは既に売上順なのでそのまま
     }
@@ -611,7 +800,8 @@ async function fetchFromJson(page) {
     const needsFilter = currentFilter &&
         (currentFilter.type === 'publisher' ||
          currentFilter.type === 'genre' ||
-         currentFilter.type === 'label');
+         currentFilter.type === 'label' ||
+         currentFilter.type === 'theme');
 
     if (needsFilter) {
         // フィルタ時: 全データからフィルタしてページネーション
@@ -808,31 +998,65 @@ function performSearch() {
     location.href = '/search-results.html?search=' + encodeURIComponent(keyword);
 }
 
+// 絞り込みのボタン。PCのサイドバー（.sidebar-link）と、スマホ・タブレットの
+// テーマのボタン列（.theme-chip）の両方。同じ絞り込みのボタンは両方まとめて選択中にする
+function filterButtons() {
+    return document.querySelectorAll('.sidebar-link[data-filter], .theme-chip[data-filter]');
+}
+
+function syncFilterButtons() {
+    filterButtons().forEach(btn => {
+        const on = !!currentFilter &&
+            btn.dataset.filter === currentFilter.type && btn.dataset.value === currentFilter.value;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', String(on));
+    });
+}
+
+// テーマの絞り込みはURLにも載せる（?theme=Action）。作品ページのテーマのタグから
+// このURLで来られるようにするためと、作品ページから戻った時に絞り込みを残すため
+function syncThemeParam() {
+    const url = new URL(location.href);
+    if (currentFilter && currentFilter.type === 'theme') {
+        url.searchParams.set('theme', currentFilter.value);
+    } else {
+        url.searchParams.delete('theme');
+    }
+    history.replaceState(history.state, '', url);
+}
+
+// 絞り込みを切り替えて1ページ目から出し直す。null なら解除
+function applyFilter(filter) {
+    currentFilter = filter;
+    syncFilterButtons();
+    if (isHomePage()) syncThemeParam();
+
+    currentPage = 1;
+    currentKeyword = '';
+    const searchInput = document.querySelector('.search-box input');
+    if (searchInput) searchInput.value = '';
+    fetchFromApi(1);
+}
+
+// スマホのテーマのボタン列は横スクロールなので、選択中のボタンが画面外なら真ん中まで送る
+function centerActiveChip() {
+    const chip = document.querySelector('.theme-chip.active');
+    if (!chip) return;
+    const row = chip.parentElement;
+    row.scrollLeft = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+}
+
 // サイドバーのフィルタ機能
 function setupSidebar() {
-    const sidebarLinks = document.querySelectorAll('.sidebar-link[data-filter]');
-    sidebarLinks.forEach(link => {
+    filterButtons().forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();
             const filterType = link.dataset.filter;
             const filterValue = link.dataset.value;
 
             // 同じフィルタをクリックしたら解除
-            if (currentFilter && currentFilter.type === filterType && currentFilter.value === filterValue) {
-                currentFilter = null;
-                link.classList.remove('active');
-            } else {
-                // 全リンクのactiveを解除してから設定
-                sidebarLinks.forEach(l => l.classList.remove('active'));
-                currentFilter = { type: filterType, value: filterValue };
-                link.classList.add('active');
-            }
-
-            currentPage = 1;
-            currentKeyword = '';
-            const searchInput = document.querySelector('.search-box input');
-            if (searchInput) searchInput.value = '';
-            fetchFromApi(1);
+            const same = currentFilter && currentFilter.type === filterType && currentFilter.value === filterValue;
+            applyFilter(same ? null : { type: filterType, value: filterValue });
         });
     });
 }
@@ -845,6 +1069,16 @@ window.addEventListener('DOMContentLoaded', () => {
     // URLの?search=パラメータから検索を実行
     const params = new URLSearchParams(window.location.search);
     const searchParam = params.get('search');
+    // ?theme=Action（作品ページのテーマのタグから来た時など）はそのテーマで絞り込んで開く。
+    // 知らない値は無視して普段のホームを出す
+    const themeParam = params.get('theme');
+    if (!searchParam && isHomePage() && themeParam && typeof THEME_GENRE_LABELS !== 'undefined' &&
+        Object.prototype.hasOwnProperty.call(THEME_GENRE_LABELS, themeParam)) {
+        currentFilter = { type: 'theme', value: themeParam };
+        syncFilterButtons();
+        centerActiveChip();
+    }
+
     if (searchParam) {
         const searchInput = document.querySelector('.search-box input');
         if (searchInput) searchInput.value = searchParam;

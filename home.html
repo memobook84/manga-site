@@ -29,19 +29,20 @@
     <link rel="preconnect" href="https://unpkg.com" crossorigin>
     <link rel="preconnect" href="https://thumbnail.image.rakuten.co.jp">
     <link rel="preconnect" href="https://books.google.com">
-    <!-- ヘッダーのサイトタイトル（Luckiest Guy・style.css で自前読み込み）を先に取りに行く。
+    <!-- ヘッダーのサイトタイトル（Luckiest Guy／Roboto・style.css で自前読み込み）を先に取りに行く。
          CSSを読んでから取りに行くと、遷移のたびに一瞬別のフォントでタイトルが出るため -->
     <link rel="preload" href="/fonts/LuckiestGuy-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/Roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Archivo+Black&family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;500;700&family=Montserrat:wght@700;900&family=Barlow:wght@700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20260823">
+    <link rel="stylesheet" href="style.css?v=20261130l">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link rel="stylesheet" href="legal.css">
     <script defer src="manga-data.js"></script>
-    <script defer src="rakuten-adapter.js"></script>
+    <script defer src="rakuten-adapter.js?v=20261128b"></script>
     <script defer src="search-normalize.js"></script>
     <script defer src="search-aliases.js"></script>
     <script defer src="search-index.js"></script>
-    <script defer src="database.js"></script>
+    <script defer src="database.js?v=20261130d"></script>
 <script defer src="https://unpkg.com/@phosphor-icons/web@2.1.2"></script>
     <!-- page-hero-toggle.js（右下のタイトル表示切替ボタン）は読み込まない。
          このページには page-hero そのものが無いため。他のページでは従来どおり有効 -->
@@ -91,6 +92,28 @@
                         <li><button type="button" class="sidebar-link" data-filter="genre" data-value="001001001">少年漫画</button></li>
                         <li><button type="button" class="sidebar-link" data-filter="genre" data-value="001001002">少女漫画</button></li>
                         <li><button type="button" class="sidebar-link" data-filter="genre" data-value="001001003">青年漫画</button></li>
+                    </ul>
+                </details>
+                <!-- テーマ＝作品の中身のジャンル（data/genres.json。AniList から集めたもの）。
+                     data-value は AniList のジャンル名。表示名は rakuten-adapter.js の THEME_GENRES と揃える。
+                     スマホ・タブレットはサイドバーが無いので、同じものを main 先頭の .theme-chips に置いている -->
+                <details class="sidebar-section" open>
+                    <summary class="sidebar-heading">テーマ</summary>
+                    <ul class="sidebar-list">
+                        <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Action">アクション</button></li>
+                        <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Adventure">冒険</button></li>
+                        <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Fantasy">ファンタジー</button></li>
+                        <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Sci-Fi">SF</button></li>
+                        <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Mystery">ミステリー</button></li>
+                        <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Thriller">サスペンス</button></li>
+                        <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Psychological">サイコ</button></li>
+                        <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Horror">ホラー</button></li>
+                        <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Supernatural">伝奇</button></li>
+                        <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Romance">恋愛</button></li>
+                        <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Comedy">コメディ</button></li>
+                        <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Drama">ドラマ</button></li>
+                        <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Slice of Life">日常</button></li>
+                        <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Sports">スポーツ</button></li>
                     </ul>
                 </details>
                 <details class="sidebar-section" open>
@@ -148,6 +171,26 @@
 
         <!-- メインエリア -->
         <main>
+            <!-- テーマの絞り込み（スマホ・タブレットだけ。PCは左のサイドバーの「テーマ」）。
+                 横スクロールのボタン列。押すとそのテーマだけ表示、もう一度押すと解除。
+                 中身はサイドバーの「テーマ」と同じ（JSで作るとページ先頭がずれるのでHTMLに直書き）。
+                 頭のアイコンは rakuten-adapter.js の THEME_GENRE_ICONS と揃える -->
+            <nav class="theme-chips" aria-label="テーマで絞り込み">
+                <button type="button" class="theme-chip" data-filter="theme" data-value="Action"><i class="ph-duotone ph-lightning" aria-hidden="true"></i>アクション</button>
+                <button type="button" class="theme-chip" data-filter="theme" data-value="Adventure"><i class="ph-duotone ph-compass" aria-hidden="true"></i>冒険</button>
+                <button type="button" class="theme-chip" data-filter="theme" data-value="Fantasy"><i class="ph-duotone ph-magic-wand" aria-hidden="true"></i>ファンタジー</button>
+                <button type="button" class="theme-chip" data-filter="theme" data-value="Sci-Fi"><i class="ph-duotone ph-rocket-launch" aria-hidden="true"></i>SF</button>
+                <button type="button" class="theme-chip" data-filter="theme" data-value="Mystery"><i class="ph-duotone ph-detective" aria-hidden="true"></i>ミステリー</button>
+                <button type="button" class="theme-chip" data-filter="theme" data-value="Thriller"><i class="ph-duotone ph-fingerprint" aria-hidden="true"></i>サスペンス</button>
+                <button type="button" class="theme-chip" data-filter="theme" data-value="Psychological"><i class="ph-duotone ph-brain" aria-hidden="true"></i>サイコ</button>
+                <button type="button" class="theme-chip" data-filter="theme" data-value="Horror"><i class="ph-duotone ph-skull" aria-hidden="true"></i>ホラー</button>
+                <button type="button" class="theme-chip" data-filter="theme" data-value="Supernatural"><i class="ph-duotone ph-ghost" aria-hidden="true"></i>伝奇</button>
+                <button type="button" class="theme-chip" data-filter="theme" data-value="Romance"><i class="ph-duotone ph-heart" aria-hidden="true"></i>恋愛</button>
+                <button type="button" class="theme-chip" data-filter="theme" data-value="Comedy"><i class="ph-duotone ph-smiley" aria-hidden="true"></i>コメディ</button>
+                <button type="button" class="theme-chip" data-filter="theme" data-value="Drama"><i class="ph-duotone ph-film-slate" aria-hidden="true"></i>ドラマ</button>
+                <button type="button" class="theme-chip" data-filter="theme" data-value="Slice of Life"><i class="ph-duotone ph-coffee" aria-hidden="true"></i>日常</button>
+                <button type="button" class="theme-chip" data-filter="theme" data-value="Sports"><i class="ph-duotone ph-soccer-ball" aria-hidden="true"></i>スポーツ</button>
+            </nav>
             <!-- 新着作品＝1巻が最近出たシリーズ。data/new-series.json を
                  database.js が読んで埋める。中身が入るまでは hidden のまま。
                  1ページ目・フィルタなしの時だけ出す（それ以外は database.js が隠す） -->
@@ -156,7 +199,7 @@
                     <!-- 見出しは文字。以前は Material Icons の fiber_new
                          （react-icons の MdFiberNew）アイコン1つだけにしていた。
                          戻したくなった時のために、そのSVGを下にコメントで残す -->
-                    <h2 class="new-series-title">新着作品</h2>
+                    <h2 class="new-series-title">新着</h2>
                     <!-- アイコン版の見出し（休止中）
                     <h2 class="new-series-title" aria-label="新着作品">
                         <svg class="new-series-title-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -170,12 +213,16 @@
                      PCはこのボタン、スマホは指のスワイプで動かす -->
                 <div class="new-series-rows" id="new-series-rows"></div>
             </section>
-            <!-- 話題の作品＝新着作品の2段より下、カタログのグリッド全体の見出し。
+            <!-- 棚。いちばん上は「アニメ化作品」で固定、その下にテーマ別の棚（アクション・恋愛…）を3段。
+                 どのテーマを出すかは開くたびにランダム。中身は database.js の renderThemeShelves() が
+                 data/anime.json・data/genres.json と data/manga-all.json から組み立てる。出す条件は新着欄と同じ -->
+            <div class="theme-shelves" id="theme-shelves" hidden></div>
+            <!-- 定番＝棚より下、カタログのグリッド全体の見出し（以前は「人気」→「人気の作品」→その前は「話題の作品」）。
                  中身は今までどおり（並びも件数も変えていない）。
                  出す条件は新着欄と同じ「1ページ目・フィルタなし・検索なし」で、
                  database.js の updateNewSeries() が新着欄と一緒に出し入れする -->
             <div class="grid-header" id="grid-header" hidden>
-                <h2 class="grid-title">話題の作品</h2>
+                <h2 class="grid-title">定番</h2>
             </div>
             <div class="manga-grid">
                 <!-- JavaScriptで動的に漫画が表示されます -->

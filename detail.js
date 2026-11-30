@@ -24,6 +24,34 @@ function extractVolumeNumber(title) {
     return null;
 }
 
+// レーベル名の略称。メタ欄の「出版社・レーベル」で使う
+// 一般にも通じる略称だけにする（FC・MC・RMC などファン・書店向けの略称は正式名のまま）。
+// 「ジャンプ・コミックス」のような中黒入りの表記の巻もあるので同じ扱いにする
+const LABEL_SHORT_NAMES = {
+    'ジャンプコミックス': 'JC',
+    'ジャンプ・コミックス': 'JC',
+    'ヤングジャンプコミックス': 'YJC',
+    'ヤングジャンプ・コミックス': 'YJC',
+    '講談社コミックス': 'KC',
+    '少年サンデーコミックス': 'SSC',
+};
+
+function shortLabelName(label) {
+    return LABEL_SHORT_NAMES[label] || label;
+}
+
+// メタ欄の値を、途中で改行してよい区切りごとの span に分けて入れる。
+// 日付やレーベル名の途中で折り返さず、区切りの所で次の行へ送るため（.meta-seg）
+function setMetaSegments(el, parts) {
+    el.textContent = '';
+    parts.forEach(text => {
+        const seg = document.createElement('span');
+        seg.className = 'meta-seg';
+        seg.textContent = text;
+        el.appendChild(seg);
+    });
+}
+
 // "2026年04月03日" → "2026/4/3"（ゼロ埋めしない）。
 // 日が無いデータは "2026/4"、月も無ければ "2026" になる
 function formatMetaDate(dateStr) {
@@ -56,6 +84,8 @@ async function displayMangaDetail() {
 
     // クイックビューを開いた瞬間に「読む」の有無を判定できるよう、先に読ませておく
     loadReaderIndex();
+    // テーマのタグも、巻一覧より先に読ませておく。後から入るとタグの高さぶん下がずれるため
+    if (typeof loadThemeGenreIndex === 'function') loadThemeGenreIndex();
 
     if (!title) {
         document.getElementById('manga-title').textContent = '漫画が見つかりません';
@@ -123,8 +153,6 @@ async function displayMangaDetail() {
         authorContainer.textContent = '-';
     }
 
-    document.getElementById('manga-publisher').textContent = firstVol.publisher || '-';
-    document.getElementById('manga-label').textContent = firstVol.label || firstVol.seriesName || '-';
     document.getElementById('manga-genre').textContent = firstVol.genre || '-';
 
     // 巻数表示
@@ -151,9 +179,31 @@ async function displayMangaDetail() {
         : oldest(dated);
     document.getElementById('manga-first-date').textContent = formatMetaDate(firstDate) || '-';
 
-    // 連載誌欄・アニメ欄。索引の取得を待たせたくないので await しない
+    // ---- まとめた項目 ----
+    // 「出版社・レーベル」（PC・スマホ共通）＝ 集英社／JC（片方しかなければそれだけ）
+    const publisherStr = firstVol.publisher || '';
+    const labelStr = shortLabelName(firstVol.label || firstVol.seriesName || '');
+    setMetaSegments(document.getElementById('manga-publisher-label'),
+        (publisherStr && labelStr && publisherStr !== labelStr) ? [`${publisherStr}／`, labelStr]
+        : [publisherStr || labelStr || '-']);
+
+    // 「刊行」（スマホだけ）＝ 初刊〜最新刊（全N巻）。同じ日なら日付は1つだけ、
+    // 片方しかわからなければ「〜」の片側を空ける。日付が無ければ全巻数だけ
+    const firstStr = formatMetaDate(firstDate);
+    const latestStr = formatMetaDate(latestDate);
+    const rangeParts =
+        (firstStr && latestStr && firstStr === latestStr) ? [firstStr]
+        : (firstStr && latestStr) ? [`${firstStr}〜`, latestStr]
+        : latestStr ? [`〜${latestStr}`]
+        : firstStr ? [`${firstStr}〜`]
+        : [];
+    setMetaSegments(document.getElementById('manga-range'),
+        rangeParts.length ? [...rangeParts, `（全${volumes.length}巻）`] : [`全${volumes.length}巻`]);
+
+    // 連載誌欄・アニメ欄・表紙の下のテーマ。索引の取得を待たせたくないので await しない
     setupMagazineRow(displaySeriesName);
     setupAnimeRow(displaySeriesName);
+    setupThemeRow(displaySeriesName);
 
     // あらすじ: descriptionが空でない最初の巻から取得
     const withDescription = volumes.find(v => v.description && v.description.trim() !== '');
@@ -636,7 +686,7 @@ function renderQuickViewPanel(panel, index) {
     panel.querySelector('.quickview-cover-img').innerHTML = createImageElement(vol, 400);
     panel.querySelector('.quickview-title').textContent = volumeLabel;
 
-    // 表紙左下のタグ＝巻位置カウンター（例: 1 / 17）
+    // 表紙パネルの角のタグ＝巻位置カウンター（例: 1 / 17）。PCは左上、スマホは左下
     const volTag = panel.querySelector('.quickview-vol-tag');
     volTag.textContent = `${index + 1} / ${qvState.volumes.length}`;
     volTag.hidden = false;
@@ -866,6 +916,40 @@ async function setupMagazineRow(seriesName) {
 
     valueEl.textContent = magazines.join(' / ');
     item.hidden = false;
+}
+
+// 表紙の下に出すタグの数の上限
+const MAX_THEME_TAGS = 3;
+// どの作品にも付きやすく、その作品らしさを表さないジャンル。3つに絞る時は後回しにする
+// （そのまま先頭から3つ取ると「恋愛・コメディ・ドラマ」が残って「スポーツ」が落ちたりする）
+const GENERIC_THEMES = ['Comedy', 'Drama', 'Slice of Life'];
+
+// 上限までに絞る。選ぶ時は広いジャンルを後回しにし、並びは元の順（THEME_GENRES の順）に戻す
+function pickThemeTags(themes) {
+    const picked = [
+        ...themes.filter(code => !GENERIC_THEMES.includes(code)),
+        ...themes.filter(code => GENERIC_THEMES.includes(code)),
+    ].slice(0, MAX_THEME_TAGS);
+    return themes.filter(code => picked.includes(code));
+}
+
+// 表紙の下のテーマのタグ（アクション・SFなど）。data/genres.json で引ける作品でだけ出す。
+// タグはホームをそのテーマで絞り込むリンク（home.html?theme=Action）。
+// 出すのは最大3つ（ホームの絞り込みは4つ目以降のジャンルでも引っかかる）
+async function setupThemeRow(seriesName) {
+    const box = document.getElementById('detail-themes');
+    if (!box || typeof loadThemeGenreIndex !== 'function') return;
+
+    const themes = pickThemeTags(themeGenresFor(await loadThemeGenreIndex(), seriesName));
+    if (themes.length === 0) return;
+
+    // 頭にテーマごとのアイコン（THEME_GENRE_ICONS）
+    box.innerHTML = themes.map(code => {
+        const icon = THEME_GENRE_ICONS[code] || 'tag';
+        return `<a class="theme-tag" href="home.html?theme=${encodeURIComponent(code)}">` +
+            `<i class="ph-duotone ph-${icon}" aria-hidden="true"></i><span>${THEME_GENRE_LABELS[code]}</span></a>`;
+    }).join('');
+    box.hidden = false;
 }
 
 // ===== アニメ化情報（data/anime.json）=====

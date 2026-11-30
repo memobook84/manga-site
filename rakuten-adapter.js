@@ -79,6 +79,77 @@ function resolveGenre(genreId) {
   return '';
 }
 
+// ===== テーマ（アクション・SF・サスペンス…）=====
+// 上の genreMap は楽天の「少年・少女・青年」。作品の中身のジャンルは楽天に無いので、
+// scripts/collect-genres.js が AniList から集めて data/genres.json に置いている。
+// JSON は AniList のジャンル名（英語）のまま持ち、表示名はここで付ける。
+// 並びはこの配列の順（作品ページのタグもホームの絞り込みもこの順）
+const THEME_GENRES = [
+  ['Action', 'アクション'],
+  ['Adventure', '冒険'],
+  ['Fantasy', 'ファンタジー'],
+  ['Sci-Fi', 'SF'],
+  ['Mystery', 'ミステリー'],
+  ['Thriller', 'サスペンス'],
+  ['Psychological', 'サイコ'],
+  ['Horror', 'ホラー'],
+  ['Supernatural', '伝奇'],
+  ['Romance', '恋愛'],
+  ['Comedy', 'コメディ'],
+  ['Drama', 'ドラマ'],
+  ['Slice of Life', '日常'],
+  ['Sports', 'スポーツ'],
+  ['Mecha', 'ロボット'],
+  ['Music', '音楽'],
+  ['Mahou Shoujo', '魔法少女'],
+];
+const THEME_GENRE_LABELS = Object.fromEntries(THEME_GENRES);
+
+// テーマのタグの頭に付けるアイコン（Phosphor・2トーン）。色は付けず白黒で出す。
+// （一時期テーマごとに色を付けていた：アクション＝朱・恋愛＝ピンクなど。2026-11-28 に白黒へ）
+// 作品ページのタグ（detail.js）がここから組み立てる。
+// ホームのスマホ用ボタン列（home.html の .theme-chips）は先頭がずれないようHTMLに直書きしているので、
+// ここを変えたら home.html も合わせること
+const THEME_GENRE_ICONS = {
+  'Action':        'lightning',
+  'Adventure':     'compass',
+  'Fantasy':       'magic-wand',
+  'Sci-Fi':        'rocket-launch',
+  'Mystery':       'detective',
+  'Thriller':      'fingerprint',
+  'Psychological': 'brain',
+  'Horror':        'skull',
+  'Supernatural':  'ghost',
+  'Romance':       'heart',
+  'Comedy':        'smiley',
+  'Drama':         'film-slate',
+  'Slice of Life': 'coffee',
+  'Sports':        'soccer-ball',
+  'Mecha':         'robot',
+  'Music':         'music-notes',
+  'Mahou Shoujo':  'sparkle',
+};
+
+// data/genres.json（キー＝normalizeSearchKey 済みの作品名、値＝ジャンル名の配列）。
+// 1回だけ取りに行き、取れなければ空の索引として扱う（テーマを出さないだけ）
+let themeGenreIndexPromise = null;
+
+function loadThemeGenreIndex() {
+  if (!themeGenreIndexPromise) {
+    themeGenreIndexPromise = fetch('/data/genres.json')
+      .then(res => (res.ok ? res.json() : {}))
+      .catch(() => ({}));
+  }
+  return themeGenreIndexPromise;
+}
+
+// 作品名からテーマを引く。表示名の無いジャンルは落とし、THEME_GENRES の順に並べ直す
+function themeGenresFor(index, seriesName) {
+  if (typeof normalizeSearchKey !== 'function') return [];
+  const genres = index[normalizeSearchKey(seriesName)] || [];
+  return THEME_GENRES.map(([code]) => code).filter(code => genres.includes(code));
+}
+
 // APIレスポンスのアイテムをサイト内形式に変換
 function cleanText(str) {
   return str ? str.replace(/\uFFFD+/g, '') : '';
