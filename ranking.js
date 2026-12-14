@@ -141,11 +141,12 @@ function rankEyebrow(item) {
     return '<div class="rank-eyebrow">' + escapeHtml(date) + '</div>';
 }
 
-// 出版社・レーベル
+// 出版社・レーベル。PCの右端の帯で上下2段に分けられるよう、それぞれを要素で包む
+// （文字のままだと、区切りの「/」を消した時に前後がつながって1かたまりになる）
 function rankMeta(item) {
     var parts = [];
-    if (item && item.publisher) parts.push(escapeHtml(item.publisher));
-    if (item && item.label) parts.push(escapeHtml(item.label));
+    if (item && item.publisher) parts.push('<span class="rank-meta-item">' + escapeHtml(item.publisher) + '</span>');
+    if (item && item.label) parts.push('<span class="rank-meta-item">' + escapeHtml(item.label) + '</span>');
     return '<div class="rank-meta">' + parts.join('<span class="rank-meta-sep">/</span>') + '</div>';
 }
 

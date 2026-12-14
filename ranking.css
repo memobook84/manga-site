@@ -621,8 +621,10 @@
         padding: 0 28px 0 16px;
     }
 
-    /* 右端の帯。幅が細いので 出版社 と レーベル を2行に分ける
-       （区切りの「/」は消す。中身の文字がそれぞれ縦に並ぶ） */
+    /* 右端の帯。幅が細いので 出版社 と レーベル を上下2段に分ける（区切りの「/」は消す）。
+       2つは ranking.js の rankMeta() が別々の .rank-meta-item に包んでいる。
+       ※以前は文字をそのまま並べていたので、「/」を display:none にすると前後の文字が
+         1つのかたまりとしてつながり、2段にならず横に続けて出ていた */
     .ranking-top3-item .rank-meta,
     .ranking-list-item .rank-meta {
         grid-area: meta;

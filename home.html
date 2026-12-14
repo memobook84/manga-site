@@ -5,12 +5,12 @@
     <script>if(localStorage.getItem('darkMode')==='true')document.documentElement.classList.add('dark-mode-pending');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Database - ATLAS COMIC</title>
-    <link rel="icon" type="image/png" href="favicon.png?v=6">
+    <link rel="icon" type="image/png" href="favicon.png?v=7">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#FFFFFF">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
     <meta name="description" content="ATLAS COMICのデータベース。全1280シリーズの漫画カタログを出版社・ジャンル別に検索できます。">
     <!-- OGP -->
     <meta property="og:type" content="website">
@@ -29,20 +29,20 @@
     <link rel="preconnect" href="https://unpkg.com" crossorigin>
     <link rel="preconnect" href="https://thumbnail.image.rakuten.co.jp">
     <link rel="preconnect" href="https://books.google.com">
-    <!-- ヘッダーのサイトタイトル（Luckiest Guy／Roboto・style.css で自前読み込み）を先に取りに行く。
+    <!-- ヘッダーのサイトタイトル（Luckiest Guy／Fugaz One・style.css で自前読み込み）を先に取りに行く。
          CSSを読んでから取りに行くと、遷移のたびに一瞬別のフォントでタイトルが出るため -->
     <link rel="preload" href="/fonts/LuckiestGuy-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/Roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/FugazOne.woff" as="font" type="font/woff" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Archivo+Black&family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;500;700&family=Montserrat:wght@700;900&family=Barlow:wght@700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261130l">
+    <link rel="stylesheet" href="style.css?v=20261215c">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link rel="stylesheet" href="legal.css">
     <script defer src="manga-data.js"></script>
-    <script defer src="rakuten-adapter.js?v=20261128b"></script>
+    <script defer src="rakuten-adapter.js?v=20261201a"></script>
     <script defer src="search-normalize.js"></script>
     <script defer src="search-aliases.js"></script>
     <script defer src="search-index.js"></script>
-    <script defer src="database.js?v=20261130d"></script>
+    <script defer src="database.js?v=20261203a"></script>
 <script defer src="https://unpkg.com/@phosphor-icons/web@2.1.2"></script>
     <!-- page-hero-toggle.js（右下のタイトル表示切替ボタン）は読み込まない。
          このページには page-hero そのものが無いため。他のページでは従来どおり有効 -->
@@ -50,9 +50,9 @@
 <body class="page-database">
     <!-- スプラッシュオーバーレイ -->
     <div id="splashOverlay">
-        <h1 class="splash-title"><span class="splash-line">ATLAS</span> <span class="splash-line">COMIC</span></h1>
+        <h1 class="splash-title"><span class="splash-main">ATLAS COMIC</span></h1>
     </div>
-    <script src="splash.js"></script>
+    <script src="splash.js?v=20261202l"></script>
 
     <!-- ヘッダー -->
     <header>
@@ -96,10 +96,12 @@
                 </details>
                 <!-- テーマ＝作品の中身のジャンル（data/genres.json。AniList から集めたもの）。
                      data-value は AniList のジャンル名。表示名は rakuten-adapter.js の THEME_GENRES と揃える。
-                     スマホ・タブレットはサイドバーが無いので、同じものを main 先頭の .theme-chips に置いている -->
+                     スマホ・タブレットはサイドバーが無いので、同じものを main 先頭の .theme-chips に置いている。
+                     先頭の「アニメ化作品」（data-value="Anime"）だけは AniList のジャンルではなく、data/anime.json で引く（database.js の ANIME_THEME） -->
                 <details class="sidebar-section" open>
                     <summary class="sidebar-heading">テーマ</summary>
                     <ul class="sidebar-list">
+                        <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Anime">アニメ化作品</button></li>
                         <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Action">アクション</button></li>
                         <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Adventure">冒険</button></li>
                         <li><button type="button" class="sidebar-link" data-filter="theme" data-value="Fantasy">ファンタジー</button></li>
@@ -176,6 +178,7 @@
                  中身はサイドバーの「テーマ」と同じ（JSで作るとページ先頭がずれるのでHTMLに直書き）。
                  頭のアイコンは rakuten-adapter.js の THEME_GENRE_ICONS と揃える -->
             <nav class="theme-chips" aria-label="テーマで絞り込み">
+                <button type="button" class="theme-chip" data-filter="theme" data-value="Anime"><i class="ph-duotone ph-television-simple" aria-hidden="true"></i>アニメ化作品</button>
                 <button type="button" class="theme-chip" data-filter="theme" data-value="Action"><i class="ph-duotone ph-lightning" aria-hidden="true"></i>アクション</button>
                 <button type="button" class="theme-chip" data-filter="theme" data-value="Adventure"><i class="ph-duotone ph-compass" aria-hidden="true"></i>冒険</button>
                 <button type="button" class="theme-chip" data-filter="theme" data-value="Fantasy"><i class="ph-duotone ph-magic-wand" aria-hidden="true"></i>ファンタジー</button>
@@ -217,12 +220,12 @@
                  どのテーマを出すかは開くたびにランダム。中身は database.js の renderThemeShelves() が
                  data/anime.json・data/genres.json と data/manga-all.json から組み立てる。出す条件は新着欄と同じ -->
             <div class="theme-shelves" id="theme-shelves" hidden></div>
-            <!-- 定番＝棚より下、カタログのグリッド全体の見出し（以前は「人気」→「人気の作品」→その前は「話題の作品」）。
+            <!-- 人気＝棚より下、カタログのグリッド全体の見出し（経緯：話題の作品 → 人気の作品 → 人気 → 定番 → 人気に戻した）。
                  中身は今までどおり（並びも件数も変えていない）。
                  出す条件は新着欄と同じ「1ページ目・フィルタなし・検索なし」で、
                  database.js の updateNewSeries() が新着欄と一緒に出し入れする -->
             <div class="grid-header" id="grid-header" hidden>
-                <h2 class="grid-title">定番</h2>
+                <h2 class="grid-title">人気</h2>
             </div>
             <div class="manga-grid">
                 <!-- JavaScriptで動的に漫画が表示されます -->

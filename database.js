@@ -441,6 +441,10 @@ let themeShelvesNavReady = false;
 // キーは normalizeSearchKey 済みの作品名。取れなければ空＝アニメ化作品の棚を出さない
 let animeIndexPromise = null;
 
+// テーマの絞り込みの「アニメ化作品」の値（home.html の data-value="Anime"、URLは ?theme=Anime）。
+// ほかのテーマ（data/genres.json の AniList ジャンル）とちがい、data/anime.json に載っているかで絞り込む
+const ANIME_THEME = 'Anime';
+
 function loadAnimeIndex() {
     if (!animeIndexPromise) {
         animeIndexPromise = fetch('/data/anime.json')
@@ -460,15 +464,16 @@ function shelfItem(src, index) {
     return item;
 }
 
-// 棚1つぶん（見出し＋横スクロール1段）。onMore を渡すと見出しの右に「もっと見る」を出す。
-// 見出しの頭の四角は CSS（.new-series-title::before）が付ける
+// 棚1つぶん（見出し＋横スクロール1段）。onMore を渡すと見出しの右端に「もっと見る」の矢印を出す。
+// 見出しの文字の見た目と、文字の右に伸びる線は CSS（.new-series-title・.new-series-header::after）が付ける。
+// 「もっと見る」は以前は文字＋矢印だったが、線を伸ばしたので矢印だけにした（文字は aria-label に残す）
 function buildShelf(title, entries, offset, onMore) {
     const shelf = document.createElement('section');
     shelf.className = 'theme-shelf';
     shelf.innerHTML = `
         <div class="new-series-header theme-shelf-header">
             <h2 class="new-series-title">${title}</h2>
-            ${onMore ? '<button type="button" class="theme-shelf-more">もっと見る<i class="ph-bold ph-caret-right" aria-hidden="true"></i></button>' : ''}
+            ${onMore ? '<button type="button" class="theme-shelf-more" aria-label="もっと見る"><i class="ph-bold ph-caret-right" aria-hidden="true"></i></button>' : ''}
         </div>
     `;
     shelf.appendChild(buildScrollRow(entries.map(({ src }, i) => {
@@ -479,20 +484,23 @@ function buildShelf(title, entries, offset, onMore) {
     return shelf;
 }
 
-// 見出しはテーマ名だけ。以前は頭にテーマのアイコン（THEME_GENRE_ICONS）を付けていた
-function buildThemeShelf(code, entries, offset) {
-    // 「もっと見る」＝そのテーマで絞り込んだカタログ（サイドバーの「テーマ」を押したのと同じ）
-    return buildShelf(THEME_GENRE_LABELS[code] || code, entries, offset, () => {
-        applyFilter({ type: 'theme', value: code });
-        centerActiveChip();
-        window.scrollTo(0, 0);
-    });
+// 棚の「もっと見る」＝そのテーマで絞り込んだカタログ（サイドバーの「テーマ」を押したのと同じ）
+function showThemeCatalog(code) {
+    applyFilter({ type: 'theme', value: code });
+    centerActiveChip();
+    window.scrollTo(0, 0);
 }
 
-// アニメ化作品の棚。アニメ化での絞り込みは無いので「もっと見る」は出さない
-// （以前は頭にテレビのアイコン ph-television-simple を付けていた）
+// 見出しはテーマ名だけ。以前は頭にテーマのアイコン（THEME_GENRE_ICONS）を付けていた
+function buildThemeShelf(code, entries, offset) {
+    return buildShelf(THEME_GENRE_LABELS[code] || code, entries, offset, () => showThemeCatalog(code));
+}
+
+// アニメ化作品の棚。「もっと見る」はテーマの「アニメ化作品」で絞り込む
+// （テーマに入れる前は絞り込みが無かったので「もっと見る」を出していなかった。
+//   以前は頭にテレビのアイコン ph-television-simple を付けていた）
 function buildAnimeShelf(entries, offset) {
-    return buildShelf('アニメ化作品', entries, offset);
+    return buildShelf('アニメ化作品', entries, offset, () => showThemeCatalog(ANIME_THEME));
 }
 
 // 候補をシャッフルして、まだどの棚にも出ていない作品を THEME_SHELF_SIZE 件まで取る
@@ -594,14 +602,14 @@ function updateThemeShelves(show) {
     renderThemeShelves();
 }
 
-// 新着作品・テーマ別の棚・「定番」の見出しを出すのは
+// 新着作品・テーマ別の棚・「人気」の見出しを出すのは
 // 「ホーム・1ページ目・フィルタなし・検索なし」の時だけ
 function showHomeExtras() {
     return isHomePage() && currentPage === 1 && !currentFilter && !currentKeyword;
 }
 
 // 一覧の状態に合わせて新着欄を出し入れする。
-// 下のグリッドの見出し（定番）とテーマ別の棚も同じ条件で一緒に出し入れする。
+// 下のグリッドの見出し（人気）とテーマ別の棚も同じ条件で一緒に出し入れする。
 // 2ページ目以降や絞り込み中は中身が入れ替わるので、見出しだけ残さない
 function updateNewSeries() {
     const section = document.getElementById('new-series');
@@ -767,6 +775,12 @@ async function getFilteredData() {
             const target = normalizeLabel(currentFilter.value);
             filtered = allData.filter(item =>
                 normalizeLabel(item.label).startsWith(target)
+            );
+        } else if (currentFilter.type === 'theme' && currentFilter.value === ANIME_THEME) {
+            // テーマの「アニメ化作品」は data/anime.json に載っている作品（ホームのアニメ化作品の棚と同じ引き方）
+            const anime = await loadAnimeIndex();
+            filtered = allData.filter(item =>
+                !!anime[normalizeSearchKey(extractSeriesName(item.displayTitle || item.title))]
             );
         } else if (currentFilter.type === 'theme') {
             // テーマ（アクション・SFなど）は manga-all.json に無く、data/genres.json を作品名で引く。
@@ -1070,10 +1084,11 @@ window.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
     const searchParam = params.get('search');
     // ?theme=Action（作品ページのテーマのタグから来た時など）はそのテーマで絞り込んで開く。
-    // 知らない値は無視して普段のホームを出す
+    // ?theme=Anime はアニメ化作品。知らない値は無視して普段のホームを出す
     const themeParam = params.get('theme');
-    if (!searchParam && isHomePage() && themeParam && typeof THEME_GENRE_LABELS !== 'undefined' &&
-        Object.prototype.hasOwnProperty.call(THEME_GENRE_LABELS, themeParam)) {
+    if (!searchParam && isHomePage() && themeParam && (themeParam === ANIME_THEME ||
+        (typeof THEME_GENRE_LABELS !== 'undefined' &&
+         Object.prototype.hasOwnProperty.call(THEME_GENRE_LABELS, themeParam)))) {
         currentFilter = { type: 'theme', value: themeParam };
         syncFilterButtons();
         centerActiveChip();

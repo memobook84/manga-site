@@ -38,7 +38,7 @@ const PRECACHE = [
   '/ranking.js',
   '/nav-menu.js',
   '/page-hero-toggle.js',
-  '/favicon.png?v=5',
+  '/favicon.png?v=7',
   '/header-logo.png',
 ];
 

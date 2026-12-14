@@ -244,12 +244,16 @@ async function displayMangaDetail() {
         : randomVol;
 
     // 表紙は1・2・3巻の3冊を並べて見せる（実験中）。並べ方は COVER_TRIO_LAYOUT で切り替える
-    //   'split' … 左に1巻を大きく、右に2巻・3巻を1巻の半分の大きさで縦に2つ
+    //   'split' … 左に1巻を大きく、右に2巻・3巻を1巻の半分の大きさで縦に2つ（2026-12-07〜 現在有効）
     //   'flow'  … 中央＝1巻を手前に全部見せ、左＝2巻・右＝3巻を後ろから半分ずつのぞかせる
-    //             （2026-11-25 に試した横並び。戻す時は 'flow' にするだけ）
+    //             （2026-11-25 に試した横並び。2026-12-07 に 'split' へ切り替えるまで有効だった。戻す時は 'flow' にするだけ）
+    //   'cascade' … 左＝1巻を手前に全部見せ、その右に2巻の右半分、さらに右に3巻の右半分を
+    //             のぞかせる階段状の重ね（2026-12-04 に試した）
+    //   'flow-even' … 'flow' と同じ並び（中央＝1巻・左＝2巻・右＝3巻）で、左右も1巻と同じ大きさ
+    //             （2026-12-04〜試用中。'flow' は左右を少し小さくした元の版で、そちらも保持）
     // 3巻まで出ていない作品や、1〜3巻のどれかに実カバーが無い作品は、
     // 上で決めた1冊だけを従来どおり出す
-    const COVER_TRIO_LAYOUT = 'flow';
+    const COVER_TRIO_LAYOUT = 'split';
     const pickVolume = (n) => {
         const list = volumes.filter(v => v.hasRealCover && extractVolumeNumber(v.title) === n);
         // 新装版・特装版などで同じ巻数が複数ある時は、いちばん古い＝元の版を使う
@@ -272,6 +276,13 @@ async function displayMangaDetail() {
                 { vol: withStashedUrl(vol2), pos: 'is-sub' },
                 { vol: withStashedUrl(vol3), pos: 'is-sub' },
               ]
+        : COVER_TRIO_LAYOUT === 'cascade'
+            // 奥→手前の順に置く（後に書いた物が上に重なる）
+            ? [
+                { vol: withStashedUrl(vol3), pos: 'is-back' },
+                { vol: withStashedUrl(vol2), pos: 'is-mid' },
+                { vol: withStashedUrl(vol1), pos: 'is-front' },
+              ]
             : [
                 { vol: withStashedUrl(vol2), pos: 'is-left' },
                 { vol: withStashedUrl(vol1), pos: 'is-center' },
@@ -290,7 +301,10 @@ async function displayMangaDetail() {
         })}</div>`).join('');
     if (frame) {
         frame.innerHTML = imageHtml;
-        frame.classList.toggle('is-flow', hasTrio && COVER_TRIO_LAYOUT !== 'split');
+        const isFlow = COVER_TRIO_LAYOUT === 'flow' || COVER_TRIO_LAYOUT === 'flow-even';
+        frame.classList.toggle('is-flow', hasTrio && isFlow);
+        frame.classList.toggle('is-even-size', hasTrio && COVER_TRIO_LAYOUT === 'flow-even');
+        frame.classList.toggle('is-cascade', hasTrio && COVER_TRIO_LAYOUT === 'cascade');
         frame.classList.toggle('is-split', hasTrio && COVER_TRIO_LAYOUT === 'split');
         if (badge) frame.appendChild(badge);
         if (followBtn) {

@@ -611,7 +611,7 @@ function buildLocalVolume(manga, volumeNum) {
         firstReleaseDate: `${year}年${month}月`,
         description: `${manga.title}の第${volumeNum}巻。`,
         imageUrl: '',
-        price: `¥${basePrice + variation}（税込）`,
+        price: `¥${basePrice + variation}`,
         priceRaw: basePrice + variation,
         isbn: '',
         itemUrl: '',

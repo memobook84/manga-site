@@ -81,6 +81,11 @@
     box-shadow: none;
 }
 
+/* 'flow-even'：左右の本も中央と同じ大きさにする（2026-12-04〜試用中。PCでは1冊＝240px） */
+.detail-cover-frame.is-flow.is-even-size {
+    --flow-side-scale: 1;
+}
+
 /* PC・タブレットは左右の2冊がのぞく分だけ表紙の列を広げる（中央の1冊＝約255px） */
 .detail-image:has(.detail-cover-frame.is-flow) {
     width: 480px;
@@ -131,8 +136,94 @@
     right: calc((100% - var(--flow-center)) / 2 + 4px);
 }
 
+/* ============================================================
+   表紙3冊の階段状の重ね（実験中・2026-12-04）
+   左＝1巻を手前に全部見せ、その後ろに2巻、さらに後ろに3巻を置いて、
+   2巻は1巻の右に右半分だけ、3巻は2巻の右に右半分だけのぞかせる。
+   2巻・3巻も1巻と同じ大きさ（--cascade-step = 1）。少し暗くして奥に置き、下端はそろえる。
+   （奥ほど小さくしたい時は --cascade-step を 0.9 などにすると1段ごとに縮む）
+   作りは横並び（is-flow）と同じで、グリッドの1マスに全冊を重ねて transform でずらす
+   （枠の高さ＝1巻の高さ）。後ろの本の中心を1つ手前の本の右端に置くと、ちょうど右半分が見える。
+   全体の幅は 1巻の幅 ×（1 + 2巻の縮小率/2 + 3巻の縮小率/2）なので、1巻の幅はそこから逆算する。
+   奥→手前の順に並べて描く（detail.js が is-back / is-mid / is-front で付ける）。
+   ============================================================ */
+.detail-cover-frame.is-cascade {
+    /* 奥へ1段下がるごとに掛ける倍率 */
+    --cascade-step: 1;
+    --cascade-s2: var(--cascade-step);
+    --cascade-s3: calc(var(--cascade-step) * var(--cascade-step));
+    /* 1巻の幅（枠に対する割合）。3冊がちょうど枠に収まる値 */
+    --cascade-front: calc(100% / (1 + (var(--cascade-s2) + var(--cascade-s3)) / 2));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    box-shadow: none;
+}
+
+/* PC・タブレットは横並びと同じ幅（1巻＝240px） */
+.detail-image:has(.detail-cover-frame.is-cascade) {
+    width: 480px;
+}
+
+.detail-cover-frame.is-cascade .cover-layer {
+    grid-area: 1 / 1;
+    justify-self: start;
+    align-self: end;
+    width: var(--cascade-front);
+    border-radius: 2px;
+    /* 縮小しても下端が動かないよう、下辺の中央を基準にする */
+    transform-origin: 50% 100%;
+}
+
+/* 1巻・2巻：右隣の本との境目の白い隙間 ＋ 縁の締まり ＋ 右の本へ落ちる影 ＋ 足元の影
+   右の本へ落ちる影は「上に乗っている」感じを出すため2段にしている
+     ・境目のすぐ際に濃く短い影（本の厚みのぶん、すぐ下の本に落ちる影）
+     ・その先に薄く広い影（浮いている高さのぶん、遠くまで落ちる影）
+   どちらも上下には広がらないよう、ぼかしの半分ほどを負の広がりで打ち消している */
+.detail-cover-frame.is-cascade .cover-layer.is-front {
+    z-index: 1;
+    box-shadow:
+        2px 0 0 #fff,
+        0 1px 3px rgba(0, 0, 0, 0.14),
+        5px 0 8px -3px rgba(0, 0, 0, 0.42),
+        16px 0 26px -12px rgba(0, 0, 0, 0.36),
+        0 14px 22px -10px rgba(0, 0, 0, 0.32);
+}
+
+.detail-cover-frame.is-cascade .cover-layer.is-mid {
+    transform: translateX(50%) scale(var(--cascade-s2));
+    box-shadow:
+        2px 0 0 #fff,
+        0 1px 3px rgba(0, 0, 0, 0.12),
+        5px 0 8px -3px rgba(0, 0, 0, 0.40),
+        16px 0 26px -12px rgba(0, 0, 0, 0.32),
+        0 12px 18px -10px rgba(0, 0, 0, 0.26);
+}
+
+/* 3巻：中心を2巻の右端に置く（1巻の中心から 1巻の半分 ＋ 2巻の半分 右へ） */
+.detail-cover-frame.is-cascade .cover-layer.is-back {
+    transform: translateX(calc((1 + var(--cascade-s2)) * 50%)) scale(var(--cascade-s3));
+    box-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.12),
+        0 12px 18px -10px rgba(0, 0, 0, 0.26);
+}
+
+/* 暗くするのは表紙の画像だけ（入れ物ごと暗くすると白い隙間まで灰色になる） */
+.detail-cover-frame.is-cascade .cover-layer.is-mid > * {
+    filter: brightness(0.95);
+}
+
+.detail-cover-frame.is-cascade .cover-layer.is-back > * {
+    filter: brightness(0.9);
+}
+
+/* ブックマークは1巻の右下に乗せる */
+.detail-cover-frame.is-cascade .follow-button {
+    right: calc(100% - var(--cascade-front) + 4px);
+}
+
 /* 白紙カバーは PC で width:300px 固定・自前の影付きなので、並べる時は入れ物に合わせる */
 .detail-cover-frame.is-flow .manga-detail-placeholder,
+.detail-cover-frame.is-cascade .manga-detail-placeholder,
 .detail-cover-frame.is-split .manga-detail-placeholder {
     width: 100%;
     box-shadow: none;
@@ -146,9 +237,18 @@
    右の2冊は中身を絶対配置にして高さを持たせないので、全体の高さ＝1巻の高さになり、
    右の2冊はその高さを2等分したマスに収まる（隙間の分だけ上下を少し切り詰める）。
    どの本を is-main / is-sub にするかは detail.js が付ける。
+
+   白い線の見せ方（2026-12-08〜）：
+     ・1冊ずつに薄い縁と小さな影を付けて、白い線から少しだけ浮かせる。
+       白っぽい表紙でも境目がぼやけず、白い線がただの塗りではなく本と本の「間」に見える
+     ・白い線は 2px → 3px に
+   以前は1冊ずつの影は無し（--split-gap: 2px、.cover-layer は border-radius: 2px だけ）。
+   ※白い線を外周にも回して「白い台紙に3冊を貼った」形も試したが（padding: var(--split-gap)・
+     border-radius: 4px・枠の影に 0 0 0 1px rgba(0,0,0,0.06) を足す・PCの幅 +9px・
+     ブックマークを right/bottom: calc(var(--split-gap) + 4px) に）、外側の白は要らないとのことで内側の線だけに戻した
    ============================================================ */
 .detail-cover-frame.is-split {
-    --split-gap: 2px;
+    --split-gap: 3px;
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     grid-template-rows: 1fr 1fr;
@@ -156,14 +256,19 @@
     background: #fff;
 }
 
-/* PC・タブレットは1巻を従来の1冊表示と同じ幅（300px）に保ち、右の列の分だけ広げる */
+/* PC・タブレットは1巻を従来の1冊表示と同じ幅（300px）に保ち、右の列と白い線（3px）の分だけ広げる */
 .detail-image:has(.detail-cover-frame.is-split) {
-    width: calc(300px * 1.5 + 2px);
+    width: calc(300px * 1.5 + 3px);
 }
 
 .detail-cover-frame.is-split .cover-layer {
     border-radius: 2px;
+    box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.06),
+        0 1px 3px rgba(0, 0, 0, 0.14);
 }
+
+/* ブックマークは基本ルールのまま枠の右下＝3巻の右下に乗る */
 
 .detail-cover-frame.is-split .cover-layer.is-main {
     grid-column: 1;
@@ -184,8 +289,6 @@
     height: 100% !important;
     object-fit: cover;
 }
-
-/* ブックマークは基本ルールのまま枠の右下＝3巻の右下に乗る */
 
 /* ② 停止中 — 背表紙側の溝（ヒンジ・右綴じなので右側）
 .detail-cover-frame::before {
@@ -1389,11 +1492,13 @@ body.dark-mode .range-field input {
        はみ出す時は margin:auto が効かないので、左マージンを計算して中央に置く
        （width も margin の % も親の幅基準なので同じ式で揃う） */
     .detail-image:has(.detail-cover-frame.is-flow),
+    .detail-image:has(.detail-cover-frame.is-cascade),
     .detail-image:has(.detail-cover-frame.is-split) {
         width: 100%;
     }
 
     .detail-cover-frame.is-flow,
+    .detail-cover-frame.is-cascade,
     .detail-cover-frame.is-split {
         --flow-frame-w: min(400px, calc(100% + 24px));
         width: var(--flow-frame-w);
@@ -2091,8 +2196,8 @@ body.dark-mode .range-field input {
    浮いて見えるので、線と行の余白を外してタイトルの直下にタグの形で並べる。
    タグは作品ページのテーマのタグ（.theme-tag）と同じ、白い丸いタグ（細い枠＋ごく淡い影）。幅が足りなければ折り返す。
    （以前は表紙左下の巻位置タグ（.quickview-vol-tag）と同じ紙色 #F2EFE9・角丸3px・文字 #555 の四角いタグ）
-   「（税込）」の全角カッコは字の外側に半角ぶんの空きを持っていて、タグの左右の余白が
-   不揃いになるので、palt（詰め組み）で空きを取る */
+   全角カッコなどは字の外側に半角ぶんの空きを持っていて、タグの左右の余白が
+   不揃いになるので、palt（詰め組み）で空きを取る（元は価格の「（税込）」のため。2026-12-01 に税込の表示は外した） */
 .quickview-meta:not(:has(dt)) {
     display: flex;
     flex-wrap: wrap;
@@ -2377,10 +2482,15 @@ body.dark-mode .range-field input {
    vh ではなく dvh なのはブラウザのURLバーぶんを引いた実寸で測るため。
    ※背面スクロールは固定してあるので、表示中に dvh が変わって表紙が動くことはない */
 @media (max-width: 600px) {
-    /* 1枚は最大360px。画面幅が足りない分は1枚を縮めて、左右の巻を16pxずつ見切れさせる */
+    /* 1枚は最大360px。画面幅が足りない分は1枚を縮める（左右に 16px＋10px ずつ空ける）。
+       前後の巻は見切れさせず、画面の外（端から24px先）に置いて見せない（2026-12-08〜）。
+       スワイプは帯ごと指に追従するので、隣の巻は画面の外から入ってくる。
+       --qv-peek は1枚の幅を決めるのにだけ使っている。
+       以前は --qv-gap を基本の式のまま（= 10px）にして、左右の巻を16pxずつ見切れさせていた */
     .quickview-overlay {
         --qv-max: 360px;
         --qv-peek: 16px;
+        --qv-gap: calc((100vw - var(--qv-w)) / 2 + 24px);
     }
 
     .quickview-cover {

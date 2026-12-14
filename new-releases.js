@@ -131,7 +131,7 @@ function releaseRow(item) {
     const cover = item.imageUrl
         ? `<img src="${withRakutenSize(item.imageUrl, 320)}" alt="" loading="lazy" onerror="this.style.display='none'">`
         : '';
-    // item.price は adaptItem が「¥660（税込）」の文字列にしているので、数値の priceRaw を使う
+    // item.price は adaptItem が「¥660」の文字列にしているので、数値の priceRaw を使う
     // （以前は price を Number() に通していて「NaN円」と出ていた）
     const price = item.priceRaw ? `${Number(item.priceRaw).toLocaleString()}円` : '';
     return `<div class="nr-row" data-isbn="${item.isbn || ''}" data-title="${(item.title || '').replace(/"/g, '&quot;')}">

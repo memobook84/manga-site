@@ -48,7 +48,125 @@
     line-gap-override: 0%;
 }
 
-/* ヘッダーのサイトタイトル用の Roboto（下の Rubik と同じ作り）。
+/* 中が抜けた通常版の Action Comics（dafont・作者 imagex。個人利用は無料、商用は作者に連絡）。今はどこでも使っていない。
+   （ヘッダーは中まで白く塗るため、スプラッシュはスマホで輪郭線が細く読みにくかったため、どちらも下の Action Comics Black に替えた。
+     戻す時のために @font-face と fonts/ActionComics.ttf は残してある。使わない限りブラウザは取りに行かない）
+   中が抜けた文字に右下へ立体の影が付いたコミック体。大文字・数字・一部の記号だけで小文字は無い
+   （タイトルは text-transform: uppercase なので困らない）。ウェイトは400の1種類だけ。
+   1文字が約1.1emと横に広いので、Roboto の時より font-size をかなり小さくしている。
+   字は立体の影ごとベースラインの下まで大きくはみ出す。ATLAS COMIC の字の範囲は
+   下端 −0.5566em（A）〜 上端 1.2339em（C）で、範囲の中心はベースラインから 0.339em 上。
+   ただ線は影の底（−0.5〜−0.3em）に集まっていて、線の量で見た重心は 0.274em と範囲の中心より下にある。
+   最初は範囲の中心をそろえていた（ascent 83.862% / descent 16.138%）が、それだと文字が少し下に見えた。
+   そこで
+     ascent 0.75 − descent 0.25 = 0.5  合計 1.0em
+   にして、行ボックスの中心をベースラインから 0.25em 上に置く（重心より 0.024em 下＝見た目はほぼ真ん中）。
+   0.25em は iPhone などが使う hhea の値（ascent 0.700・descent 0.200 → 中心 0.25em）とも同じなので、
+   ascent-override が効かないブラウザでも同じ位置になる。
+   フォントの中の値は Windows（usWin 4000/2500）とそれ以外（hhea 1434/410）で大きく違うので、上書きは必須。
+   font-display: block と各HTMLでの preload の理由も下の Rubik と同じ */
+@font-face {
+    font-family: 'Action Comics';
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url('fonts/ActionComics.ttf') format('truetype');
+    ascent-override: 75%;
+    descent-override: 25%;
+    line-gap-override: 0%;
+}
+
+/* 以前のヘッダーとスプラッシュのサイトタイトル用の Action Comics Black（今はどこでも使っていない。Bazinga・Fontzilla Comic を経て、今は Fugaz One。上の Action Comics の塗りつぶし版。同じ作者・同じ配布ファイル）。
+   上の通常版は中が抜けた文字なので、紫／黒のヘッダーの白文字だと中が背景色になる。
+   ヘッダーは中まで白く塗りたいのでこちらを使う（通常版の抜けた中の形をそのまま塗った字。立体の影の輪郭は無い）。
+   スプラッシュもこちら（最初は通常版だったが、スマホで輪郭線が細く読みにくかった）。
+   ATLAS COMIC の字の範囲は 下端 −0.403em 〜 上端 1.157em で、範囲の中心 0.377em・重心 0.390em がほぼ同じ
+   （塗りつぶしなので通常版のように線が下に偏らない）。その間の 0.385em を行ボックスの中心にする：
+     ascent 1812/2048（88.477%）− descent 236/2048（11.523%）= 0.7695（中心 0.385em）  合計 1.0em
+   ※ iPhone・Mac の Safari は ascent-override に対応していない（Safari 27 時点）ので、
+     fonts/ActionComicsBlack.ttf はフォント自体の hhea と typo の値も同じ ascent 1812・descent −236・lineGap 0
+     に書き換えてある（元は 1434 / −410 / 205。usWin 4000/2500 はそのまま）。
+     これで override が効かないブラウザでも同じ位置になる。値を変える時はファイルも作り直すこと */
+@font-face {
+    font-family: 'Action Comics Black';
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url('fonts/ActionComicsBlack.ttf') format('truetype');
+    ascent-override: 88.477%;
+    descent-override: 11.523%;
+    line-gap-override: 0%;
+}
+
+/* 以前のヘッダーとスプラッシュのサイトタイトル用の Bazinga（今はどこでも使っていない。下の Fontzilla Comic に替えた。
+   戻す時のために @font-face と fonts/Bazinga.woff は残してある。使わない限りブラウザは取りに行かない）。
+   作者 ardana619・creativefabrica。個人利用は無料、商用はライセンス購入が必要。
+   2026-12-15 に Action Comics Black から替えた（上の Action Comics Black も戻す時のために残してある）。
+   PC 34px・スマホ 24px・スプラッシュ clamp(36px, 14vw, 76px) で使っていた。
+   元ファイル Bazinga-Regular.otf（113KB・中身は TrueType）から ASCII（U+0020〜007E）だけを残して fonts/Bazinga.woff（約16KB）にした。
+   ウェイトは400の1種類だけ。小文字もあるが、タイトルは text-transform: uppercase で大文字。
+   ATLAS COMIC の字の範囲は 下端 −0.058em 〜 上端 0.747em で、範囲の中心 0.344em・重心 0.339em。その間の 0.342em を行ボックスの中心にする：
+     ascent 1724/2048（84.180%）− descent 324/2048（15.820%）= 0.6836（中心 0.342em）  合計 1.0em
+   ※ iPhone・Mac の Safari は ascent-override に対応していないので、Action Comics Black と同じく
+     fonts/Bazinga.woff はフォント自体の hhea と typo の値も ascent 1724・descent −324・lineGap 0 に書き換えてある
+     （元は 2118 / −549 / 0。usWin 2118/549 はそのまま）。値を変える時はファイルも作り直すこと */
+@font-face {
+    font-family: 'Bazinga';
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url('fonts/Bazinga.woff') format('woff');
+    ascent-override: 84.18%;
+    descent-override: 15.82%;
+    line-gap-override: 0%;
+}
+
+/* 以前のヘッダーとスプラッシュのサイトタイトル用の Fontzilla Comic（今はどこでも使っていない。下の Fugaz One に替えた。
+   戻す時のために @font-face と fonts/FontzillaComic.woff は残してある。使わない限りブラウザは取りに行かない。
+   PC 28px・スマホ 20px・スプラッシュ clamp(30px, 11.4vw, 62px) で使っていた）。
+   （2026-12-15 に Bazinga から替えた。
+   配布元の案内は「€2 払えば用途を問わず自由に使える」）。
+   元ファイル Fontzilla Comic.ttf（59KB）から ASCII（U+0020〜007E）だけを残して fonts/FontzillaComic.woff（約18KB）にした。
+   ウェイトは400の1種類だけ。小文字もあるが、タイトルは text-transform: uppercase で大文字。
+   1em = 850 単位のフォント。ATLAS COMIC の字の範囲は 下端 −0.027em 〜 上端 0.779em で、範囲の中心・重心とも 0.376em。それを行ボックスの中心にする：
+     ascent 745/850（87.647%）− descent 105/850（12.353%）= 0.7529（中心 0.376em）  合計 1.0em
+   ※ iPhone・Mac の Safari は ascent-override に対応していないので、Action Comics Black・Bazinga と同じく
+     fonts/FontzillaComic.woff はフォント自体の hhea と typo の値も ascent 745・descent −105・lineGap 0 に書き換えてある
+     （元は 637 / −213 / 0。usWin 916/215 はそのまま）。値を変える時はファイルも作り直すこと */
+@font-face {
+    font-family: 'Fontzilla Comic';
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url('fonts/FontzillaComic.woff') format('woff');
+    ascent-override: 87.647%;
+    descent-override: 12.353%;
+    line-gap-override: 0%;
+}
+
+/* ヘッダーとスプラッシュのサイトタイトル用の Fugaz One（Google Fonts・SIL Open Font License なので商用も無料。2026-12-15 に Fontzilla Comic から替えた）。
+   元ファイル FugazOne-Regular.ttf から ASCII（U+0020〜007E）だけを残して fonts/FugazOne.woff（約9KB）にした。
+   Google Fonts の CSS リンクではなく自前で読み込むのは、下の行の高さの上書きをファイルにも入れるため。
+   ウェイトは400の1種類だけ。右に傾いた字。小文字もあるが、タイトルは text-transform: uppercase で大文字。
+   大文字の高さ（cap height）は 720/1000 = 0.72em で、上下は平ら（O・C だけ ±0.014em はみ出す）。Roboto などと同じく
+     ascent 0.86 − descent 0.14 = 0.72 ✓  合計 1.0em
+   にして、大文字の箱の中心を行ボックスの中心にそろえる。
+   ※ iPhone・Mac の Safari は ascent-override に対応していないので、Action Comics Black などと同じく
+     fonts/FugazOne.woff はフォント自体の hhea と typo の値も ascent 860・descent −140・lineGap 0 に書き換えてある
+     （元は 1046 / −422 / 0。usWin 1046/422 はそのまま）。値を変える時はファイルも作り直すこと */
+@font-face {
+    font-family: 'Fugaz One';
+    font-style: normal;
+    font-weight: 400;
+    font-display: block;
+    src: url('fonts/FugazOne.woff') format('woff');
+    ascent-override: 86%;
+    descent-override: 14%;
+    line-gap-override: 0%;
+}
+
+/* 以前のサイトタイトル用の Roboto（今はどこでも使っていない。ヘッダーは上の Action Comics Black、スプラッシュは Action Comics に替えた。
+   戻す時のために @font-face と fonts/Roboto-latin.woff2 は残してある）。下の Rubik と同じ作り。
    Google Fonts のラテン文字分（可変フォント・100〜900）を fonts/Roboto-latin.woff2 に置いて自前で読み込む。
    大文字の高さ（cap height）は 1456/2048 ≈ 0.711em なので
      ascent 0.8555 − descent 0.1445 = 0.711 ✓  合計 1.0em
@@ -65,7 +183,7 @@
     line-gap-override: 0%;
 }
 
-/* 以前のサイトタイトル用の Rubik（今はどこでも使っていない。ヘッダーもスプラッシュも上の Roboto に替えた。
+/* 以前のサイトタイトル用の Rubik（今はどこでも使っていない。Rubik の次は Roboto、今は Action Comics。
    戻す時のために @font-face と fonts/Rubik-latin.woff2 は残してある。使わない限りブラウザは取りに行かない）。
    （直前は Jost を試していた。同じ作りで fonts/Jost-latin.woff2・cap height 0.70em）
    Google Fonts のラテン文字分（可変フォント・300〜900）を fonts/ に置いて自前で読み込む。
@@ -400,14 +518,17 @@ header.header-hidden {
        ・font-size は40pxが上限。超えると行の高さが検索ボックス（40px）を
          上回って、ヘッダーが68pxより高くなる
        ・手描き風の字形は字間を空けると間延びするので letter-spacing も詰める */
-    /* ※フォントは Roboto（600）。経緯：Luckiest Guy → Jost 600（letter-spacing 0.04em）→ Rubik 600 → Roboto 600。
+    /* ※フォントは Fugaz One（400）。経緯：Luckiest Guy → Jost 600（letter-spacing 0.04em）→ Rubik 600 → Roboto 600
+         → Action Comics（中が抜けた字）→ Action Comics Black（中まで白く塗った字・20px）→ Bazinga（34px）→ Fontzilla Comic（28px）→ Fugaz One。
+         Roboto の時は font-family: 'Roboto', ...; font-weight: 600; letter-spacing: 0.02em; font-size: 26px;
          元は font-family: 'Luckiest Guy', ...; font-weight: 400;
          -webkit-text-stroke: 1.2px #100B06; letter-spacing: 0.02em;
          Roboto はウェイトを選べるので、輪郭線で細らせる必要は無い（下で 0 にしている） */
     header h1, header h1 a {
         color: #F7F7F7 !important;
-        font-family: 'Roboto', 'Montserrat', 'Noto Sans JP', sans-serif;
-        font-weight: 600;
+        font-family: 'Fugaz One', 'Montserrat', 'Noto Sans JP', sans-serif;
+        /* Fugaz One は400の1種類だけ（600のままだと偽ボールドで潰れる） */
+        font-weight: 400;
         /* Luckiest Guy は1ウェイトしかなく font-weight では細くできないので、
            ヘッダー背景と同じ紫の輪郭線を塗りの上に重ねて白を内側から削る。
            -webkit-text-stroke は線幅の半分が内側に描かれるため、
@@ -416,7 +537,9 @@ header.header-hidden {
            ※影は元の太さの輪郭から落ちて縁が濁るので、細くする間は外す
              （元の指定: text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);） */
         -webkit-text-stroke: 0; /* Rubik 試用中。Luckiest Guy の時は 1.2px #100B06（その前は #644476） */
-        letter-spacing: 0.02em;
+        /* Action Comics は字の組み合わせごとの詰め（kern）がフォントに入っているので、字間は足さずにそれを効かせる */
+        letter-spacing: 0;
+        font-kerning: normal;
         /* 素の header h1 に入っている top:-2px（Montserrat時代の光学補正）は
            このフォントでは不要。打ち消すと文字の上下中心がヘッダーの中心
            （68px の半分＝34px）にちょうど乗る。
@@ -426,7 +549,13 @@ header.header-hidden {
         /* Rubik 試用中に 40px → 34px → 30px → 26px に小さくした。
            （2段＝ATLAS／COMIC も試したが1段に戻した。2段の時は 18px で、
              header h1 a に display:block; width:min-content; white-space:normal を付けていた） */
-        font-size: 26px;
+        /* Action Comics Black は横に広い（ATLAS COMIC で約11.7em）ので 20px で幅約234px・字の高さ約31px
+           （通常版の Action Comics は約12.4em・幅約250px・高さ約36px、Roboto 26px の時は幅約180px）
+           ※ごまフォントの Kaiju Monster（36px）も試したが、よくなかったので戻した（2026-12-08） */
+        /* Fugaz One は ATLAS COMIC で約6.5em なので 27px で幅約177px・大文字の高さ約19px（Bazinga・Fontzilla Comic の時とほぼ同じ幅）。
+           40px が上限（上のメモ参照）なので、これ以上大きくする時は 40px まで
+           （Fontzilla Comic は約6.3em・28px で幅約178px、Bazinga は約5.2em・34px で幅約176px） */
+        font-size: 27px;
         /* コミック体は行の余白（ascent/descent）が広く、フォントが読み込まれた
            瞬間にヘッダーの高さが変わりかねないので行高を固定しておく。
            これで中身の最大高＝検索ボックス(40px)のままヘッダーは68px */
@@ -1107,9 +1236,10 @@ body.page-database .db-cover-frame {
     max-width: calc(280px * 2 / 3);
     aspect-ratio: 2 / 3;
     margin-top: auto;
-    /* 表紙と下の作品タイトルの間。18px → 少し近づけて 10px（スマホは下のブロックで 10px → 6px） */
-    margin-bottom: 10px;
-    border-radius: 2px;
+    /* 表紙と下の作品タイトルの間。18px → 10px → 4px → 0（スマホも 0）。
+       見た目の間はタイトル側の上余白だけ＝PC 4px・スマホ 2px（スマホは下のブロックで詰めている） */
+    margin-bottom: 0;
+    border-radius: 4px;
     box-shadow:
         0 10px 22px rgba(0, 0, 0, 0.26),
         0 2px 5px rgba(0, 0, 0, 0.16);
@@ -1185,7 +1315,7 @@ body.dark-mode.page-database .db-cover-frame {
 
 /* フラット表紙モード：ハードカバー質感を外して軽い影だけにする */
 body.flat-cover.page-database .db-cover-frame {
-    border-radius: 2px;
+    border-radius: 4px;
     box-shadow:
         0 4px 10px rgba(0, 0, 0, 0.14),
         0 1px 2px rgba(0, 0, 0, 0.08);
@@ -1240,12 +1370,18 @@ body.hide-titles.page-database .ranking-card h3 {
     display: none;
 }
 
+/* ホームの作品タイトルは少し小さく（共通の .manga-item h3 は 12px。お気に入り等は 12px のまま）。
+   スマホは下のブロックで 10px */
+body.page-database .manga-item h3 {
+    font-size: 11px;
+}
+
 /* スマホ用 データベース調整 */
 @media (max-width: 768px) {
     body.page-database .db-cover-frame {
         /* 列幅いっぱいだと表紙が詰まって見えるので、少しだけ小さくして中央に置く */
         width: 90%;
-        margin-bottom: 6px;
+        margin-bottom: 0;
         border-radius: 4px 1px 1px 4px;
         box-shadow:
             0 5px 12px rgba(0, 0, 0, 0.22),
@@ -1275,10 +1411,12 @@ body.hide-titles.page-database .ranking-card h3 {
     }
     body.page-database .manga-grid {
         grid-template-columns: repeat(3, 1fr);
-        gap: 24px 14px;
+        gap: 24px 8px;
     }
     body.page-database .manga-item h3 {
-        font-size: 11px;
+        /* 表紙との間を詰める（上余白 4px → 2px） */
+        padding-top: 2px;
+        font-size: 10px;
         line-height: 1.35;
     }
 
@@ -1290,8 +1428,8 @@ body.hide-titles.page-database .ranking-card h3 {
         grid-column: 1 / -1;
         display: grid;
         grid-auto-flow: column;
-        grid-auto-columns: calc((100% - 28px) / 3);
-        gap: 14px;
+        grid-auto-columns: calc((100% - 16px) / 3);
+        gap: 8px;
         overflow-x: auto;
         /* 端まで来たときにブラウザの「戻る」ジェスチャーへ流れないようにする */
         overscroll-behavior-x: contain;
@@ -1414,10 +1552,12 @@ body.hide-titles.page-database .ranking-card h3 {
     container-type: inline-size;
 }
 
-/* ダークモードでは白い板が眩しいので、紙色を落としてマークも少し沈める */
+/* ダークモードでは白い板が眩しいので、紙色を落としてマークも少し沈める
+   （画像に替えてからは画像が上に敷かれるので、色は画像が届くまでの下地。
+     background だと下の画像まで消えるので background-color にしてある） */
 body.dark-mode .manga-cover-placeholder,
 body.dark-mode .manga-detail-placeholder {
-    background: #2A2A2E;
+    background-color: #2A2A2E;
     border-color: rgba(255, 255, 255, 0.12);
 }
 
@@ -1427,6 +1567,31 @@ body.dark-mode .manga-cover-placeholder .cover-spine {
 
 body.dark-mode .cover-mark-text {
     color: rgba(255, 255, 255, 0.38);
+}
+
+/* 表紙が無い本の代替カバーを画像にする（2026-12-09〜）。
+   白地に黄色の筆の跡と赤い「ATLASCOMIC」のロゴ（/cover-placeholder.webp・832×1248＝2:3）。
+   （最初はヒーローが走るアメコミ風の青い絵だったが、白地のロゴだけの物に差し替えた。
+     同じファイル名なので、URLの ?v= を上げてキャッシュの古い絵が出ないようにしている）
+   枠の大きさ・形は今までどおり各ページの指定（ホームは2:3、作品・単行本ページは新書判 112:176、
+   ランキングは 70×98 など）に任せ、画像は枠いっぱいに敷く（cover）。
+   枠の比率が画像と違う所では左右か上下が少し切れるが、ロゴは画像の端から5%以上内側にあるので切れない。
+   上に重なっていた白紙用の「ATLAS COMIC」の文字と背表紙の線（.cover-spine）は隠す。
+   画像の地が白なので、白紙用の淡い枠線（1px rgba(0,0,0,0.10)）は残して輪郭を見せる
+   （青い絵の時は border: none で消していた）。
+   ※白紙に戻す時はこのブロックを消すだけ（HTMLは rakuten-adapter.js の白紙＋文字のまま変えていない） */
+.manga-cover-placeholder,
+.manga-detail-placeholder {
+    background-image: url('/cover-placeholder.webp?v=2');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.manga-cover-placeholder .cover-spine,
+.manga-cover-placeholder .cover-mark-text,
+.manga-detail-placeholder .cover-mark-text {
+    display: none;
 }
 
 .manga-item h3 {
@@ -1591,7 +1756,7 @@ body.dark-mode .cover-mark-text {
 }
 
 /* 下の区切り線（休止中）。
-   すぐ下に「定番」の見出しが来て、そちらも同じ中央の線を持つため、
+   すぐ下に「人気」の見出しが来て、そちらも同じ中央の線を持つため、
    線が2本つづいて重たく見える。復活させる時はこのコメントを外して、
    上の margin-bottom を 36px に戻すこと。
 
@@ -1612,7 +1777,7 @@ body.dark-mode .cover-mark-text {
     display: none;
 }
 
-/* .grid-header（定番＝下のカタログの見出し）も同じ見た目にそろえる。
+/* .grid-header（人気＝下のカタログの見出し）も同じ見た目にそろえる。
    別々に書くと片方だけ直して食い違うので、セレクタを並べて1か所で持つ */
 /* 見出しの下に、メインエリアの幅いっぱいの太い線を1本引く。色はヘッダーと同じ #100B06。
    以前は 文字の右に線を伸ばす形（flex ＋ ::after の flex:1）
@@ -1626,7 +1791,7 @@ body.dark-mode .cover-mark-text {
     margin-bottom: 14px;
 }
 
-/* 中身は「新着」「定番」、棚の「アニメ化作品」「アクション」などの文字。大きさの経緯：
+/* 中身は「新着」「人気」、棚の「アニメ化作品」「アクション」などの文字。大きさの経緯：
    18px（スマホ16px）→ サイドバーの見出しと同じ15px → 下の線を消したので区切りが弱くならないよう 18px（スマホ16px）に戻した */
 .new-series-title,
 .grid-title {
@@ -1651,32 +1816,33 @@ body.dark-mode .cover-mark-text {
     }
 }
 
-/* 見出しの頭の盾のアイコン（新着・定番・アニメ化作品・テーマの棚すべて）。
-   Game Icons の shield（react-icons の GiShield。viewBox 512・パスはそのまま）を
-   mask で切り抜いて、文字と同じ色（currentColor）で塗る。
-   盾は 512 の枠の中で横 106〜406 しか使っていないので、枠の左右に枠の約2割ずつ透明な余白がある。
-   そのぶん margin-right は小さめ（見た目の文字との間隔は約0.45em）
+/* 見出しの頭のアイコン（新着・人気・アニメ化作品・テーマの棚すべて）。
+   Grommet Icons の status-placeholder（react-icons の GrStatusPlaceholder）＝角の丸い枠線だけの四角。
+   元の SVG（viewBox 24・rect 20×20・x/y 2・rx 2・線幅 2・塗りなし）をそのまま mask で切り抜いて、
+   文字と同じ色（currentColor）で塗る。線は枠の 1〜23 に収まるので、枠の上下左右に約4%の透明な余白がある
    ※経緯：塗りつぶした黒い四角（background: currentColor・0.6em）
-     → 枠線だけの四角（border: 1.5px solid currentColor）→ 今の盾。
+     → 枠線だけの四角（border: 1.5px solid currentColor）
+     → 盾（Game Icons の shield＝GiShield。viewBox 512・パス
+        M256 16c25 24 100 72 150 72v96c0 96-75 240-150 312-75-72-150-216-150-312V88c50 0 125-48 150-72z・1em）
+     → 今の GrStatusPlaceholder。
      その前は、棚の見出しだけ頭にテーマのアイコン（Phosphor の2トーン）を付けていた */
 .new-series-title::before,
 .grid-title::before {
     content: '';
     display: inline-block;
-    /* 大きさの経緯：0.8em → 少し大きく 1em */
-    width: 1em;
-    height: 1em;
-    margin-right: 0.24em;
+    width: 0.85em;
+    height: 0.85em;
+    margin-right: 0.4em;
     background: currentColor;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 16c25 24 100 72 150 72v96c0 96-75 240-150 312-75-72-150-216-150-312V88c50 0 125-48 150-72z'/%3E%3C/svg%3E") center / contain no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 16c25 24 100 72 150 72v96c0 96-75 240-150 312-75-72-150-216-150-312V88c50 0 125-48 150-72z'/%3E%3C/svg%3E") center / contain no-repeat;
-    /* 文字の真ん中（ベースラインから約0.38em）に盾の中心が来る高さ（大きさを変えたら 0.38em − 高さの半分 に直す） */
-    vertical-align: -0.12em;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='20' height='20' x='2' y='2' fill='none' stroke='black' stroke-width='2' rx='2'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='20' height='20' x='2' y='2' fill='none' stroke='black' stroke-width='2' rx='2'/%3E%3C/svg%3E") center / contain no-repeat;
+    /* 文字の真ん中（ベースラインから約0.38em）に四角の中心が来る高さ（大きさを変えたら 0.38em − 高さの半分 に直す） */
+    vertical-align: -0.045em;
 }
 
-/* 試用中：新着・定番とも見出しの下の線を消す。
+/* 試用中：新着・人気とも見出しの下の線を消す。
    線が無いと線用の下の余白（padding-bottom:10px）が浮くので消す。
-   定番はその10pxを上に回して見出しを下げ、表紙に近づけている。
+   人気はその10pxを上に回して見出しを下げ、表紙に近づけている。
    新着作品は上に何も足さない（左の「ジャンル」と高さをそろえるため）。
    戻す時はこの2つのルールを消すだけでいい */
 .new-series-header,
@@ -1689,7 +1855,81 @@ body.dark-mode .cover-mark-text {
     padding-top: 10px;
 }
 
-/* 定番の見出しだけの調整。
+/* 見出し（新着・人気・アニメ化作品・テーマの棚すべて）をApple風に。
+   apple.com の見出しのように大きめの文字で（太字にはしない。色は左のサイドバーの文字と同じ）、
+   Apple端末では SF Pro ＋ ヒラギノ角ゴ（それ以外は Noto Sans JP）。
+   文字の右には、Appleの区切り線の薄いグレー（#d2d2d7）の細い線（1px）を、文字の真ん中の高さで右端まで伸ばす。
+   棚の矢印（もっと見る）は線のさらに右（order で ::after の後ろへ回す）で、線と同じ色。
+   経緯：文字（黒）の右に 2px の黒線 → 黒地に白抜きの斜めラベル＋下端から 3px の黒線（不採用） → 今 */
+.new-series-header,
+.grid-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.new-series-title,
+.grid-title {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    font-size: 22px;
+    /* 太字にしない（経緯：Apple風にした時は 600 → 太字でなくていいとのことで 400） */
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    /* 左のサイドバーの文字（.sidebar-heading・.sidebar-link）と同じ色。直前は Apple の #1d1d1f */
+    color: var(--color-text);
+}
+
+/* 頭の四角いアイコンはApple風では出さない。戻す時はこのルールを消すだけでいい */
+.new-series-title::before,
+.grid-title::before {
+    display: none;
+}
+
+.new-series-header::after,
+.grid-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #d2d2d7;
+}
+
+/* 矢印と線の端の間は 10px（gap 16px から押せる範囲の6pxぶんを戻す） */
+.theme-shelf-more {
+    order: 1;
+    margin: -6px -6px -6px -12px;
+}
+
+@media (max-width: 768px) {
+    .new-series-title,
+    .grid-title {
+        font-size: 19px;
+    }
+
+    .new-series-header,
+    .grid-header {
+        gap: 12px;
+    }
+
+    /* スマホは見出しの右の線を出さない。カテゴリーごとに背景を白とグレーの交互にして分けたので、
+       線が無くても区切りがわかる（帯は .theme-shelf のスマホ用のルール）。PCは線のまま。
+       線を戻す時はこのルールを消し、下の .theme-shelf-more の margin-left を -8px に戻す */
+    .new-series-header::after,
+    .grid-header::after {
+        display: none;
+    }
+
+    /* 線が無いぶん、矢印は自分で右端に寄せる（以前は線の右で margin-left:-8px）。
+       色も線に合わせる必要が無くなり、#d2d2d7 のままだとグレーの帯（#F5F5F7）にほぼ溶けるので、
+       PCで以前使っていた #86868b に */
+    .theme-shelf-more {
+        margin-left: auto;
+        color: #86868b;
+    }
+}
+
+/* 人気の見出しだけの調整。
    新着作品の見出しは下に横スクロール枠（padding-top:6px）が続くが、
    こちらは表紙がすぐ下に来るので、その 6px ぶんを margin で足して間隔をそろえる */
 .grid-header {
@@ -1841,7 +2081,7 @@ body.dark-mode .new-series-nav:hover {
     /* 余白・字送りは下のカタログ（.manga-item h3）と同じにする。
        ここを0にすると、タイトルだけ表紙より左に出てカタログとそろわない */
     padding: 4px 8px 2px 8px;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 400;
     line-height: 1.4;
     color: var(--color-text);
@@ -1895,9 +2135,9 @@ body.dark-mode .new-series-nav:hover {
 
     .new-series-row {
         /* 列幅と列間をカタログに合わせる
-           （body.page-database .manga-grid は gap:24px 14px） */
-        grid-auto-columns: calc((100% - 28px) / 3);
-        gap: 14px;
+           （body.page-database .manga-grid は gap:24px 8px） */
+        grid-auto-columns: calc((100% - 16px) / 3);
+        gap: 8px;
         /* 以前は margin:0 -16px ＋ padding:...16px で画面端まで流していたが、
            下のグリッドと左端がそろわないので廃止した。
            余計な相殺をせず、.manga-grid とまったく同じ箱にする */
@@ -1906,7 +2146,9 @@ body.dark-mode .new-series-nav:hover {
     }
 
     .new-series-item h3 {
-        font-size: 11px;
+        /* 表紙との間を詰める（上余白 4px → 2px） */
+        padding-top: 2px;
+        font-size: 10px;
         line-height: 1.35;
         /* 行の高さがPC（1.4）と違うので、1行ぶんの確保もここで合わせる */
         min-height: 1.35em;
@@ -1918,7 +2160,7 @@ body.dark-mode .new-series-nav:hover {
     }
 }
 
-/* アニメ化作品・テーマ別の棚（新着と定番の間。アニメ化作品1段＋テーマ3段）。
+/* アニメ化作品・テーマ別の棚（新着と人気の間。アニメ化作品1段＋テーマ3段）。
    見出し・横スクロール枠・送りボタン・表紙は新着作品のクラスをそのまま使い、
    ここでは棚どうしの間隔と、見出しの右の「もっと見る」だけを足す */
 .theme-shelves[hidden] {
@@ -1929,45 +2171,59 @@ body.dark-mode .new-series-nav:hover {
     margin-bottom: 56px;
 }
 
-/* 見出しの文字を左、「もっと見る」を右端に */
-.theme-shelf-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
+/* 見出しのラベル＋線の並べ方は .new-series-header と共通（上の「見出しを線の一部にする」）。
+   以前はここで display:flex・space-between・gap:12px を持っていた */
 
+/* 「もっと見る」は矢印だけ（以前は灰色の12px「もっと見る」＋11pxの矢印）。
+   色は線と同じ薄いグレー（#d2d2d7。直前は #86868b）で、ホバーで見出しと同じ色に。押しやすいよう周りに6pxの押せる範囲を足す。
+   位置（その6pxを打ち消す margin）は上の見出しのApple風の側で持つ */
 .theme-shelf-more {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
     flex-shrink: 0;
-    padding: 0;
+    padding: 6px;
     border: none;
     background: none;
-    font-family: 'Noto Sans JP', sans-serif;
-    font-size: 12px;
+    font-size: 16px;
     line-height: 1;
-    color: var(--color-text-sub);
+    color: #d2d2d7;
     cursor: pointer;
-}
-
-.theme-shelf-more i {
-    font-size: 11px;
+    transition: color 0.2s ease;
 }
 
 .theme-shelf-more:hover {
-    color: #100B06;
+    color: var(--color-text);
 }
 
 @media (max-width: 768px) {
-    /* 間隔は新着作品（スマホ 24px）にそろえる */
+    /* スマホはカテゴリー（新着・アニメ化作品・テーマの棚・人気）ごとに背景を白と薄いグレーの交互にして分ける。
+       色は apple.com が白と交互に使う #F5F5F7。PCは白のまま、見出しの右の線で区切る。
+       （経緯：棚をまとめて1本のグレーの帯にした → カテゴリーごとに分けたいとのことで交互に）
+       1つのカテゴリーが1本の帯。帯は画面の端まで広げる（.main-layout の左右 padding 16px を margin で打ち消して、中で同じだけ戻す）。
+       帯どうしはくっつけて、間隔は帯の中の余白で取る：
+       上 24px、下 14px ＋ .new-series-row の padding-bottom 10px ＝ 24px。
+       表紙（.new-series-item）は下地が透明なので、グレーの上でも白い四角は出ない */
+    .new-series,
     .theme-shelf {
-        margin-bottom: 24px;
+        margin: 0 -16px;
+        padding: 24px 16px 14px;
     }
 
-    .theme-shelf-more {
-        font-size: 11px;
+    /* 人気（下のカタログ）は長いので白にする。そのため色は下から決める：
+       いちばん下の棚がグレー、その上が白…と交互（棚の数は作品データしだいで減ることがある）。
+       新着はふつうグレーで、棚が奇数個（＝いちばん上の棚がグレー）の時だけ白にして、隣と色がかぶらないようにする */
+    .theme-shelf:nth-last-child(odd),
+    .new-series {
+        background: #F5F5F7;
+    }
+
+    .new-series:has(+ .theme-shelves:not([hidden]) > .theme-shelf:first-child:nth-last-child(odd)) {
+        background: none;
+    }
+
+    /* 人気は白の帯の扱い。見出しの上を帯の上の余白（24px）にそろえる（PCは 10px） */
+    .grid-header {
+        padding-top: 24px;
     }
 }
 
@@ -2305,22 +2561,27 @@ body.dark-mode .page-btn.is-current::after {
    ※右下のFAB（渦巻き）から扇形にナビが開く旧仕様は廃止した */
 
 /* ========== スプラッシュアニメーション ==========
-   ロゴ「ATLAS COMIC」がまとめて、その場で奥からぼわっと浮かび上がってくるだけ（動きは splash.js）。
-   ※以前の「紫の文字が赤と水色にずれるグリッチ」版は git の履歴（commit e317b0e まで）に残っている */
+   白い画面にロゴ「ATLAS COMIC」がふわっと出て、電気のように「チリチリッ」と走る（動きは splash.js）。
+   重なり順：背景（白）→ ロゴ（＋ずれる帯 .splash-slice）→ .splash-spark（放電を描く canvas）。色は白と黒だけ
+   ※画面全体の明るさは変えないこと（黒い画面・稲光・白黒反転の版は目に悪いとのことでやめた。
+     白地に黒い稲妻でロゴが裂ける版も、雷はいらないとのことでやめた）
+   ※その前の「白地に黒文字が奥からぼわっと浮かぶ」版、さらに前の「紫の文字が赤と水色にずれるグリッチ」版は
+     git の履歴に残っている（ぼわっと版は commit 514041f まで、グリッチ版は e317b0e まで） */
 #splashOverlay {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    /* 白地に黒文字。以前はヘッダーと同じ黒 #100B06 に白文字、その前は紙の色 #FBF8F2 に黒文字だった */
+    /* 白地に黒文字・黒い稲妻。以前はヘッダーと同じ黒 #100B06 に白文字、その前は紙の色 #FBF8F2 に黒文字 */
     background: #FFFFFF;
     z-index: 10000;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    transition: opacity 0.7s ease;
+    overflow: hidden;
+    transition: opacity 0.55s ease;
     /* タイトルを押す（隠しコマンド）・連打した時に文字が青く選択されないように */
     -webkit-user-select: none;
     user-select: none;
@@ -2332,47 +2593,79 @@ body.dark-mode .page-btn.is-current::after {
     pointer-events: none;
 }
 
+/* 放電を描く canvas（splash.js が作る）。ロゴを押す隠しコマンドの邪魔をしないよう、押せないようにしておく */
+.splash-spark {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
 .splash-title {
     position: relative;
+    z-index: 2;
     margin: 0;
-    padding: 0 16px;
-    /* ヘッダーのサイトタイトルと同じ Roboto 600（直前は同じくヘッダーとそろえた Rubik 600）。
-       元はヘッダーと同じコミック体：'Luckiest Guy' 400 ＋ 白い輪郭線 0.03em で細らせていた */
-    font-family: 'Roboto', 'Montserrat', 'Noto Sans JP', sans-serif;
-    font-weight: 600;
-    /* スマホ（390px幅）で約47px、PCは最大72px（1段に戻した時に PC だけ 96px → 72px に小さくした。
-       その前、Rubik にした時にも PC だけ 120px → 96px に小さくしている。スマホは 12vw のままなので変わらない）。
-       その前は clamp(44px, 12vw, 120px)（2026-11-25 に大きくした）、
-       さらに前は clamp(28px, 7.5vw, 72px)（スマホ約29px・PC最大72px）。
-       1行（ATLAS COMIC）だった頃は clamp(38px, 11vw, 112px) で画面いっぱいに出していた */
-    font-size: clamp(44px, 12vw, 72px);
+    /* ヘッダーのサイトタイトルと同じフォント・400・字間なし（.splash-main）。以下は Action Comics Black の時のメモ：1行の ATLAS COMIC で、スマホ（390px幅）で約29px（幅約337px）、PCは最大40px。
+       横に広いフォントなので、320px幅でも左右の余白16pxずつに収まる大きさにしてある。
+       （中が抜けた通常版の Action Comics の時は clamp(20px, 6.4vw, 36px)。スマホの約25pxでは輪郭線が細く、白地で読みにくかった。
+         Roboto 600 の時は clamp(32px, 9vw, 52px)、その前は clamp(40px, 11vw, 64px)。
+         ATLAS だけを出していた時は clamp(56px, 19vw, 112px)、その前の1行の ATLAS COMIC は clamp(44px, 12vw, 72px)） */
+    /* 今は Fugaz One（ATLAS COMIC で約6.5em）。スマホ（390px幅）で約43px（幅約281px）、320px幅で約35px（幅約230px）、PCは最大60px（幅約392px）。
+       Fontzilla Comic（約6.3em）の時は clamp(30px, 11.4vw, 62px)、Bazinga（約5.2em）の時は clamp(36px, 14vw, 76px)、
+       Action Comics Black の時は clamp(20px, 7.4vw, 40px) */
+    font-family: 'Fugaz One', 'Montserrat', 'Noto Sans JP', sans-serif;
+    font-size: clamp(30px, 11vw, 60px);
     line-height: 1;
-    letter-spacing: 0.02em;
-    /* 黒い文字だけ・影なし（サイトの黒 #100B06）。
-       背景と同じ色の輪郭線で字を少し細らせるのはヘッダーのサイトタイトルと同じ（PCは40pxに1.2px＝0.03em）
-       ※背景色を変えたら、輪郭線の色も同じ値に直すこと
-       ※直前は黒地に白文字（文字 #F7F7F7 / 輪郭 #100B06）。
-         その前は右下にグレーの影を落とした立体風だった（文字 #FBF8F2 / 輪郭 0.025em #100B06 /
-         影 text-shadow: 0.07em 0.07em 0 #7A7369） */
+    /* サイトの黒。影なし */
     color: #100B06;
-    /* Roboto はウェイトで太さを選べるので輪郭線は使わない（Luckiest Guy の時は 0.03em #FFFFFF） */
-    -webkit-text-stroke: 0;
     text-align: center;
     white-space: nowrap;
-    /* splash.js が .splash-visible を付けるまで隠しておく */
+    /* splash.js が出すと決める（.splash-lit）までは隠しておく */
     opacity: 0;
 }
 
-.splash-visible .splash-title {
+.splash-title.splash-lit,
+.splash-calm .splash-title {
     opacity: 1;
 }
 
-/* タイトルは1段（ATLAS COMIC）。HTMLは
-   <span class="splash-line">ATLAS</span> <span class="splash-line">COMIC</span> のままで、
-   間の空白がそのまま単語間のスペースになる。
-   ※一時期は2段（上に ATLAS、下に COMIC）にしていた。戻す時は display: block にする */
-.splash-line {
-    display: inline;
+/* 白い幕（#splashOverlay）が消える前に、ロゴだけ先に消す（splash.js の TITLE_OUT_MS と同じ 0.35秒）。
+   幕と一緒に消すと、ホームが見え始めても黒い文字が半透明で残って見えるため */
+.splash-title.splash-out {
+    opacity: 0;
+    filter: blur(4px);
+    transition: opacity 0.35s ease, filter 0.35s ease;
+}
+
+.splash-main {
+    position: relative;
+    display: block;
+    font-weight: 400;   /* ヘッダーのタイトルとそろえる（Fugaz One・Fontzilla Comic・Bazinga・Action Comics Black はどれも400だけ。Roboto の時は600、一時 900 にしていた） */
+    letter-spacing: 0;
+    font-kerning: normal;
+    /* 字間を足していないので左右の余白は同じ（Roboto の時は字間0.02emのぶん左を
+       calc(16px + 0.02em) にして、最後の文字の後ろの字間と釣り合わせていた） */
+    padding: 0 16px;
+}
+
+/* 「チリチリッ」の時に出るずれる帯（splash.js が作って消す）。ロゴと同じ文字を白地ごと重ね、
+   clip-path で横帯に切ってある。白地ごと横にずらすので、元の文字がその帯の所だけずれたように見える */
+.splash-slice {
+    position: absolute;
+    inset: 0;
+    padding: inherit;
+    background: #FFFFFF;
+    color: #100B06;
+    text-shadow: none;
+    pointer-events: none;
+}
+
+/* 1本だけ白黒反転の帯（黒地に白文字） */
+.splash-slice.splash-slice-invert {
+    background: #100B06;
+    color: #FFFFFF;
 }
 
 /* ===== ページヒーローバナー（共通） ===== */
@@ -3007,10 +3300,29 @@ body.dark-mode .nav-menu-col-sub .nav-menu-item.current {
 }
 
 @media (min-width: 600px) and (max-width: 768px) {
-    /* 768px以下だけカタログの列間が14px */
+    /* 768px以下だけカタログの列間が8px */
     .new-series-row {
-        gap: 14px;
-        grid-auto-columns: calc((100% - 42px) / 4);
+        gap: 8px;
+        grid-auto-columns: calc((100% - 24px) / 4);
+    }
+}
+
+/* スマホ（iPhone の幅）は、ホームの横スワイプの段（新着・アニメ化作品・テーマの棚・人気）で
+   3冊の右に4冊目の左端を少しだけ覗かせて、横に送れることがわかるようにする。
+   左端はそのままカタログとそろえ、右だけ画面の端まで広げる（margin-right で main の余白 16px の外へ出し、
+   padding-right で同じだけ戻す＝最後の1冊は画面の端から 16px で止まる）。
+   列幅は 3冊ちょうど（÷3）ではなく ÷3.25 にして少し細くし、空いたぶんに4冊目を出す。
+   iPhone 16（393px幅）で4冊目の表紙が約29px見える。表紙はそのぶん1割弱小さくなる（約115px → 106px幅の列）。
+   ※幅の % は padding を除いた中身の幅＝これまでと同じ main の幅なので、÷3.25 だけで効く。
+   人気の段は3冊ずつ吸着するが、最後は端までしか送れないので、送った先では左に3冊目の端が少し残る。
+   600px以上（タブレット）は 4列・束なしの別の並べ方なので変えない。
+   やめる時はこのブロックを消すだけでいい（÷3 の3冊ちょうどに戻る） */
+@media (max-width: 599px) {
+    .new-series-row,
+    body.page-database .manga-strip {
+        grid-auto-columns: calc((100% - 16px) / 3.25);
+        margin-right: -16px;
+        padding-right: 16px;
     }
 }
 
@@ -3202,13 +3514,17 @@ body.dark-mode .nav-menu-col-sub .nav-menu-item.current {
            スマホ実機ではPCのF12表示より約4px上に描かれる。そこで下の @supports で
            文字の箱を「大文字の上端〜ベースライン」に切り詰め、端末によらず
            アイコンの中心にそろえている。この2pxはそこからの見た目の補正 */
-        top: 2px;
-        /* PCと同じ Roboto（直前は Rubik、その前は Jost）。
+        /* Fugaz One（と以前の Fontzilla Comic・Bazinga・Action Comics Black）は @font-face の ascent/descent の上書き（とフォントファイル自体の値）で
+           字の中心が行ボックスの真ん中に来るので、補正は要らない（Roboto の時は top: 2px） */
+        top: 0;
+        /* PCと同じ Fugaz One（直前は Fontzilla Comic 20px、その前は Bazinga 24px、Action Comics Black 13px、中が抜けた通常版の Action Comics、Roboto 600・17px、Rubik、Jost）。
            元は PC・スプラッシュと同じコミック体：'Luckiest Guy' 400・letter-spacing 0.02em */
-        font-family: 'Roboto', 'Montserrat', 'Noto Sans JP', sans-serif;
-        font-weight: 600;
-        font-size: 17px !important; /* Rubik 試用中に 24px → 21px → 19px → 17px に小さくした（2段の時は 14px） */
-        letter-spacing: 0.02em;
+        font-family: 'Fugaz One', 'Montserrat', 'Noto Sans JP', sans-serif;
+        font-weight: 400;
+        /* 20px で幅約131px・大文字の高さ約14px（行の高さ34pxの中） */
+        font-size: 20px !important; /* Action Comics Black で 15px → 13px。Rubik 試用中に 24px → 21px → 19px → 17px に小さくした（2段の時は 14px） */
+        letter-spacing: 0;
+        font-kerning: normal;
         /* 行高は検索トグル(34px)に固定。font-size を上げても
            ヘッダーの高さ(7px+34px+7px=48px)は変わらない */
         line-height: 34px;
@@ -3228,12 +3544,17 @@ body.dark-mode .nav-menu-col-sub .nav-menu-item.current {
         letter-spacing: inherit;
     }
     /* 文字の上下の余白（フォントごと・OSごとに違う）を切り落とす。
-       未対応ブラウザ（iOS 18.1以前など）では従来どおり top:2px だけが効く */
+       未対応ブラウザ（iOS 18.1以前など）では従来どおり top:2px だけが効く。
+       ※Action Comics Black では使わない（今の Fugaz One も @font-face の上書きだけでそろえている）。字がベースラインの下へ大きくはみ出すので、
+         「大文字の上端〜ベースライン」で切ると字が下にずれる（15pxで約3px）。
+         上下の位置は @font-face の ascent/descent の上書きだけでそろえている。
+         Roboto などに戻す時は下のコメントを外す
     @supports (text-box: trim-both cap alphabetic) {
         header h1 a {
             text-box: trim-both cap alphabetic;
         }
     }
+    */
 }
 
 /* ============================================

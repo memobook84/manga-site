@@ -167,7 +167,7 @@ function adaptItem(item, index) {
     description: cleanText(item.description),
     imageUrl: item.imageUrl || '',
     hasRealCover: item.hasRealCover !== false,
-    price: item.price ? `¥${Number(item.price).toLocaleString()}（税込）` : '',
+    price: item.price ? `¥${Number(item.price).toLocaleString()}` : '',
     priceRaw: item.price || 0,
     isbn: item.isbn || '',
     itemUrl: item.itemUrl || '',
